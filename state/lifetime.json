@@ -3,11 +3,13 @@
     "current": {
       "h2": {
         "lifetime": "240-420s",
-        "end": "goaway-0"
+        "end": "goaway-0",
+        "idleAtLeast180s": "yes"
       },
       "h3": {
         "lifetime": "150-240s",
-        "end": "close-256"
+        "end": "close-256",
+        "idleAtLeast180s": "yes"
       }
     },
     "since": "2026-11-15T23:18:16.023Z",
@@ -17,7 +19,8 @@
     "current": {
       "h2": {
         "lifetime": "150-240s",
-        "end": "goaway-0"
+        "end": "goaway-0",
+        "idleAtLeast180s": "yes"
       },
       "h3": null
     },
@@ -28,7 +31,8 @@
     "current": {
       "h2": {
         "lifetime": "240-420s",
-        "end": "close"
+        "end": "close",
+        "idleAtLeast180s": "yes"
       },
       "h3": null
     },
@@ -39,14 +43,28 @@
     "current": {
       "h2": {
         "lifetime": "150-240s",
-        "end": "close"
+        "end": "close",
+        "idleAtLeast180s": "yes"
       },
       "h3": {
         "lifetime": "150-240s",
-        "end": "idle-timeout"
+        "end": "idle-timeout",
+        "idleAtLeast180s": "yes"
       }
     },
     "since": "2026-11-15T15:42:51.361Z",
+    "pending": null
+  },
+  "comcast": {
+    "current": {
+      "h2": {
+        "lifetime": "240-420s",
+        "end": "close",
+        "idleAtLeast180s": "yes"
+      },
+      "h3": null
+    },
+    "since": "2026-12-10T18:59:28.026Z",
     "pending": null
   }
 }
