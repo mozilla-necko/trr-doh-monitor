@@ -71,8 +71,8 @@ out += `Last idle lifetime run: ${lastLifetime ? day(lastLifetime.time) + where(
 out += `✅ as expected, ⚠️ some queries affected, ❌ all queries affected or check failed. Values are from the latest run; "since" is when the confirmed state began.\n\n`;
 
 out += `## Request series and 20s idle\n\n`;
-out += `| provider | h2 failures | h2 reconnects | h2 idle | h3 | h3 failures | h3 reconnects | h3 idle | since |\n`;
-out += `|---|---|---|---|---|---|---|---|---|\n`;
+out += `| provider | h2 failures | h2 GET failures | h2 reconnects | h2 idle | h3 | h3 failures | h3 reconnects | h3 idle | since |\n`;
+out += `|---|---|---|---|---|---|---|---|---|---|\n`;
 for (const [name, p] of Object.entries(probe)) {
   const c = latest(p);
   const raw = last && last.providers[name];
@@ -86,7 +86,10 @@ for (const [name, p] of Object.entries(probe)) {
   const h3 = c.h3
     ? [mark(c.h3.failures) + h3f, mark(c.h3.reconnects) + h3n, mark(c.h3.idleSurvived)]
     : ['—', '—', '—'];
-  out += `| ${name} | ${mark(c.failures)}${f} | ${mark(c.reconnects)}${n} | ${mark(c.idleSurvived)} | `;
+  const get = c.getFailures
+    ? mark(c.getFailures) + (raw && raw.get ? ` ${raw.get.failures}${kinds(raw.get)}` : '')
+    : '—';
+  out += `| ${name} | ${mark(c.failures)}${f} | ${get} | ${mark(c.reconnects)}${n} | ${mark(c.idleSurvived)} | `;
   out += `${c.h3Advertised ? 'advertised' : 'no'} | ${h3.join(' | ')} | ${day(p.since)}${pending(p)} |\n`;
 }
 

@@ -14,6 +14,8 @@ Each run, per provider (about 20s in total):
   how often the server closed the connection (and how: GOAWAY, close, reset).
   Failures are recorded by kind (timeout, HTTP status, DNS rcode, connection
   error), shown on the status page and in change issues.
+- 50 queries over HTTP/2 using GET (`?dns=`) instead of POST, as Firefox
+  sends with `network.trr.useGET`; counts failures by kind.
 - Whether the server advertises HTTP/3 through Alt-Svc.
 - Whether a connection survives 20s of idle.
 - Connection time (TCP and TLS for h2, QUIC handshake for h3) and per-query

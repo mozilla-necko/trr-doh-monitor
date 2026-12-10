@@ -3,7 +3,8 @@
 // normalized "signature" that only changes when a provider's behavior changes.
 //
 // Usage: node probe.js [lifetime] [provider ...]   (default: all providers)
-// Env: QUERIES (200), CONCURRENCY (1), DELAY_MS (50), IDLE_SECONDS (20),
+// Env: QUERIES (200), GET_QUERIES (50), CONCURRENCY (1), DELAY_MS (50),
+// IDLE_SECONDS (20),
 // CURL_H3: command that runs an HTTP/3-capable curl; the HTTP/3 checks are
 // skipped when it is unset.
 //
@@ -31,6 +32,7 @@ const PROVIDERS = {
 };
 
 const QUERIES = parseInt(process.env.QUERIES || '200', 10);
+const GET_QUERIES = parseInt(process.env.GET_QUERIES || '50', 10);
 const CONCURRENCY = parseInt(process.env.CONCURRENCY || '1', 10);
 const DELAY_MS = parseInt(process.env.DELAY_MS || '50', 10);
 const IDLE_SECONDS = parseInt(process.env.IDLE_SECONDS || '20', 10);
@@ -107,9 +109,10 @@ function openSession(url) {
   });
 }
 
-// Sends one DoH query. Resolves with { ok: true, ms } for a usable DNS answer,
+// Sends one DoH query with method POST (Firefox's default) or GET (with
+// network.trr.useGET). Resolves with { ok: true, ms } for a usable DNS answer,
 // or with { ok: false, kind } saying why it failed.
-function query(s, url, name) {
+function query(s, url, name, method = 'POST') {
   return new Promise(resolve => {
     if (s.closed || s.session.destroyed) {
       const kind = s.connected ? 'closed' : `connect-${s.end || 'failed'}`;
@@ -117,15 +120,19 @@ function query(s, url, name) {
     }
     const start = now();
     const body = encodeQuery(name);
+    const path = new URL(url).pathname;
+    const headers =
+      method == 'GET'
+        ? { ':method': 'GET', ':path': `${path}?dns=${body.toString('base64url')}` }
+        : {
+            ':method': 'POST',
+            ':path': path,
+            'content-type': 'application/dns-message',
+            'content-length': body.length,
+          };
     let req;
     try {
-      req = s.session.request({
-        ':method': 'POST',
-        ':path': new URL(url).pathname,
-        'content-type': 'application/dns-message',
-        accept: 'application/dns-message',
-        'content-length': body.length,
-      });
+      req = s.session.request({ ...headers, accept: 'application/dns-message' });
     } catch (e) {
       return resolve({ ok: false, kind: `request-${e.code || 'error'}` });
     }
@@ -155,12 +162,13 @@ function query(s, url, name) {
       clearTimeout(timer);
       resolve({ ok: false, kind: `stream-${e.code || 'error'}` });
     });
-    req.end(body);
+    if (method == 'GET') req.end();
+    else req.end(body);
   });
 }
 
-// Sends QUERIES queries, reopening the session whenever the server closes it.
-async function series(url) {
+// Sends `total` queries, reopening the session whenever the server closes it.
+async function series(url, method = 'POST', total = QUERIES) {
   let s = await openSession(url);
   const result = {
     alpn: '',
@@ -182,7 +190,7 @@ async function series(url) {
   recordConnect();
   let next = 0;
   async function worker() {
-    while (next < QUERIES) {
+    while (next < total) {
       const i = next++;
       if (s.closed || s.session.destroyed) {
         result.ends.push(s.end);
@@ -190,7 +198,7 @@ async function series(url) {
         s = await openSession(url);
         recordConnect();
       }
-      const r = await query(s, url, DOMAINS[i % DOMAINS.length]);
+      const r = await query(s, url, DOMAINS[i % DOMAINS.length], method);
       if (r.ok) {
         responseMs.push(r.ms);
       } else {
@@ -308,16 +316,18 @@ async function probe(name) {
   const idleDone = idle(url);
   const s = await series(url);
   const h3Advertised = /\bh3=/.test(s.altSvc);
-  const [i, q] = await Promise.all([
+  const [i, q, g] = await Promise.all([
     idleDone,
     h3Advertised && CURL_H3 ? h3(url) : null,
+    series(url, 'GET', GET_QUERIES),
   ]);
   return {
-    raw: { series: s, idle: i, h3: q },
+    raw: { series: s, get: g, idle: i, h3: q },
     signature: {
       h2Alpn: s.alpn,
       h3Advertised,
       failures: bucket(s.failures, QUERIES),
+      getFailures: bucket(g.failures, GET_QUERIES),
       reconnects: bucket(s.connections - 1, QUERIES),
       closeKinds: [...new Set(s.ends)].sort(),
       idleSurvived: i.survived,
