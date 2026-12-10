@@ -8,7 +8,7 @@
 // skipped when it is unset.
 //
 // Failed queries are counted by kind (timeout, http-503, rcode-2, connect
-// errors, ...).
+// errors, ...), and the report records where the runner is.
 //
 // In lifetime mode it instead measures how long each server keeps an idle
 // connection open, up to MAX_IDLE_SECONDS (600), over HTTP/2 and, when H3_IDLE
@@ -405,14 +405,42 @@ async function lifetime(name) {
   };
 }
 
+// Where the runner is: the Azure region from the instance metadata service
+// (GitHub-hosted runners are Azure VMs; null elsewhere), and the country and
+// Cloudflare data center from Cloudflare's trace endpoint. The IP isn't kept.
+async function runnerLocation() {
+  const get = (url, headers) =>
+    fetch(url, { headers, signal: AbortSignal.timeout(3000) })
+      .then(r => (r.ok ? r.text() : null))
+      .catch(() => null);
+  const [region, trace] = await Promise.all([
+    get('http://169.254.169.254/metadata/instance/compute/location?api-version=2021-02-01&format=text', {
+      Metadata: 'true',
+    }),
+    get('https://www.cloudflare.com/cdn-cgi/trace'),
+  ]);
+  const fields = Object.fromEntries(
+    (trace || '').split('\n').map(l => l.split('=')).filter(f => f.length == 2)
+  );
+  return {
+    region: region ? region.trim() : null,
+    country: fields.loc || null,
+    cloudflareColo: fields.colo || null,
+  };
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const lifetimeMode = args[0] == 'lifetime';
   if (lifetimeMode) args.shift();
   const names = args.length ? args : Object.keys(PROVIDERS);
-  const results = await Promise.all(names.map(lifetimeMode ? lifetime : probe));
+  const [runner, results] = await Promise.all([
+    runnerLocation(),
+    Promise.all(names.map(lifetimeMode ? lifetime : probe)),
+  ]);
   const report = {
     time: new Date().toISOString(),
+    runner,
     settings: lifetimeMode
       ? { MAX_IDLE_SECONDS }
       : { QUERIES, CONCURRENCY, DELAY_MS, IDLE_SECONDS },

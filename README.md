@@ -33,6 +33,11 @@ connection open (up to 600s) over HTTP/2, and over HTTP/3 with `h3_idle.py`
 (aioquic) for providers that advertise it. Both use a long local idle timeout
 and send no pings, so the server's own limit is what ends the connection.
 
+Each report records where the runner was: the Azure region (from the VM's
+instance metadata), and the country and Cloudflare data center (from
+Cloudflare's `/cdn-cgi/trace`). It's shown on the status page and in issues,
+since results such as response times and which servers answer depend on it.
+
 - `state/state.json`, `state/lifetime.json`: current signature per provider.
 - `state/history.jsonl`, `state/lifetime-history.jsonl`: raw numbers from
   every run.

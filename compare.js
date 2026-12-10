@@ -74,14 +74,24 @@ const summary = Object.fromEntries(
 );
 fs.appendFileSync(
   historyPath,
-  JSON.stringify({ time: report.time, settings: report.settings, providers: summary }) + '\n'
+  JSON.stringify({
+    time: report.time,
+    runner: report.runner,
+    settings: report.settings,
+    providers: summary,
+  }) + '\n'
 );
+const r = report.runner || {};
+const runnerText = [r.region || 'unknown region', r.country, r.cloudflareColo && `Cloudflare ${r.cloudflareColo}`]
+  .filter(Boolean)
+  .join(', ');
 
 if (changes.length) {
   let md = '';
   const labels = new Set();
   for (const c of changes) {
-    md += `### ${c.name}\n\nSeen since ${c.since} (${CONFIRM_RUNS} runs in a row).\n\n`;
+    md += `### ${c.name}\n\nSeen since ${c.since} (${CONFIRM_RUNS} runs in a row). `;
+    md += `Latest run from ${runnerText}.\n\n`;
     md += '| field | check | before | now |\n|---|---|---|---|\n';
     const from = flatten(c.from);
     const to = flatten(c.to);

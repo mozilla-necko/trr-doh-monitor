@@ -58,8 +58,16 @@ function h3Reconnects(p) {
 let out = `# TRR DoH monitor status\n\n`;
 const last = probeHistory.at(-1);
 out += `Updated ${day(new Date().toISOString())}. `;
-out += `Last request probe: ${last ? day(last.time) : 'none'}. `;
-out += `Last idle lifetime run: ${lifetimeHistory.length ? day(lifetimeHistory.at(-1).time) : 'none'}.\n\n`;
+// Where a run's GitHub runner was, e.g. " from eastus (US, Cloudflare IAD)".
+function where(run) {
+  const r = run && run.runner;
+  if (!r) return '';
+  const extra = [r.country, r.cloudflareColo && `Cloudflare ${r.cloudflareColo}`].filter(Boolean);
+  return ` from ${r.region || 'unknown region'}${extra.length ? ` (${extra.join(', ')})` : ''}`;
+}
+const lastLifetime = lifetimeHistory.at(-1);
+out += `Last request probe: ${last ? day(last.time) + where(last) : 'none'}. `;
+out += `Last idle lifetime run: ${lastLifetime ? day(lastLifetime.time) + where(lastLifetime) : 'none'}.\n\n`;
 out += `✅ as expected, ⚠️ some queries affected, ❌ all queries affected or check failed. Values are from the latest run; "since" is when the confirmed state began.\n\n`;
 
 out += `## Request series and 20s idle\n\n`;
