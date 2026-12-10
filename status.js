@@ -174,13 +174,15 @@ for (const name of Object.keys(probe)) {
 }
 
 out += `\n## Idle lifetime\n\n`;
+out += `The TRR policy (performance requirement 3) requires idle connections to stay open at least 180s: ✅ met, ❌ closed sooner, ⚠️ not measured.\n\n`;
 out += `| provider | h2 | h3 | since |\n|---|---|---|---|\n`;
 const lastLife = lifetimeHistory.at(-1);
 for (const [name, p] of Object.entries(lifetime)) {
   const raw = lastLife && lastLife.providers[name];
+  const policyMark = v => (v === undefined ? '' : v == 'yes' ? '✅ ' : v == 'no' ? '❌ ' : '⚠️ ');
   const fmt = (sig, r) =>
     sig
-      ? `${r && r.seconds !== undefined ? r.seconds + 's' : sig.lifetime}, ${endLabel(sig.end)}`
+      ? `${policyMark(sig.idleAtLeast180s)}${r && r.seconds !== undefined ? r.seconds + 's' : sig.lifetime}, ${endLabel(sig.end)}`
       : '—';
   out += `| ${name} | ${fmt(latest(p).h2, raw && raw.h2)} | ${fmt(latest(p).h3, raw && raw.h3)} | ${day(p.since)}${pending(p)} |\n`;
 }

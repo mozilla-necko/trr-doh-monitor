@@ -574,6 +574,15 @@ function lifetimeBucket(r) {
   return `${edges[i - 1]}-${edges[i]}s`;
 }
 
+// TRR policy, performance requirement 3: idle DoH connections must not be
+// closed sooner than after 180 seconds. Several servers close at exactly
+// 180s, so allow 2s for timer and network jitter in the measurement.
+const MIN_IDLE_SECONDS = 180;
+function idleAtLeast180s(r) {
+  if (!r.ok || r.seconds === undefined) return 'failed';
+  return r.seconds >= MIN_IDLE_SECONDS - 2 ? 'yes' : 'no';
+}
+
 async function lifetime(name) {
   const url = PROVIDERS[name];
   const h2 = await h2Lifetime(url);
@@ -595,8 +604,16 @@ async function lifetime(name) {
   return {
     raw: { h2: h2Result, h3 },
     signature: {
-      h2: { lifetime: lifetimeBucket(h2Result), end: h2Result.end },
-      h3: h3 && { lifetime: lifetimeBucket(h3), end: h3.end || h3.error || null },
+      h2: {
+        lifetime: lifetimeBucket(h2Result),
+        end: h2Result.end,
+        idleAtLeast180s: idleAtLeast180s(h2Result),
+      },
+      h3: h3 && {
+        lifetime: lifetimeBucket(h3),
+        end: h3.end || h3.error || null,
+        idleAtLeast180s: idleAtLeast180s(h3),
+      },
     },
   };
 }

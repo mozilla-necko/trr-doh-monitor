@@ -42,6 +42,8 @@ labelled `policy` in issues:
 - Dual stack (performance 1): the resolver's host must have both A and AAAA
   records. A TLS connection to each is also tried and recorded, but GitHub's
   runners have no IPv6, so IPv6 reachability isn't alerted on.
+- Idle connections kept open at least 180s (performance 3), from the idle
+  lifetime workflow below; changes are labelled `idle-timeout`.
 
 The result is reduced to a coarse signature (for example reconnects
 none/some/all). A change is reported only once the new signature has been seen
