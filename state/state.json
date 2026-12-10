@@ -4,6 +4,17 @@
       "h2Alpn": "h2",
       "h3Advertised": true,
       "failures": "none",
+      "getFailures": "none",
+      "padding": [
+        "block-468"
+      ],
+      "policy": {
+        "qnameMinimisation": "yes",
+        "clientSubnet": "none",
+        "nxdomain": "nxdomain",
+        "dualStack": "dual-stack",
+        "privacyNotice": "ok"
+      },
       "reconnects": "none",
       "closeKinds": [],
       "idleSurvived": true,
@@ -21,6 +32,17 @@
       "h2Alpn": "h2",
       "h3Advertised": false,
       "failures": "none",
+      "getFailures": "none",
+      "padding": [
+        "none"
+      ],
+      "policy": {
+        "qnameMinimisation": "yes",
+        "clientSubnet": "none",
+        "nxdomain": "nxdomain",
+        "dualStack": "dual-stack",
+        "privacyNotice": "ok"
+      },
       "reconnects": "none",
       "closeKinds": [],
       "idleSurvived": true,
@@ -34,6 +56,17 @@
       "h2Alpn": "h2",
       "h3Advertised": false,
       "failures": "none",
+      "getFailures": "none",
+      "padding": [
+        "none"
+      ],
+      "policy": {
+        "qnameMinimisation": "yes",
+        "clientSubnet": "none",
+        "nxdomain": "nxdomain",
+        "dualStack": "dual-stack",
+        "privacyNotice": "unverifiable"
+      },
       "reconnects": "none",
       "closeKinds": [],
       "idleSurvived": true,
@@ -47,6 +80,18 @@
       "h2Alpn": "h2",
       "h3Advertised": false,
       "failures": "none",
+      "getFailures": "none",
+      "padding": [
+        "block-468",
+        "other"
+      ],
+      "policy": {
+        "qnameMinimisation": "yes",
+        "clientSubnet": "none",
+        "nxdomain": "nxdomain",
+        "dualStack": "dual-stack",
+        "privacyNotice": "ok"
+      },
       "reconnects": "none",
       "closeKinds": [],
       "idleSurvived": true,
@@ -60,6 +105,17 @@
       "h2Alpn": "h2",
       "h3Advertised": true,
       "failures": "none",
+      "getFailures": "none",
+      "padding": [
+        "none"
+      ],
+      "policy": {
+        "qnameMinimisation": "yes",
+        "clientSubnet": "none",
+        "nxdomain": "nxdomain",
+        "dualStack": "dual-stack",
+        "privacyNotice": "ok"
+      },
       "reconnects": "none",
       "closeKinds": [],
       "idleSurvived": true,
@@ -70,6 +126,56 @@
       }
     },
     "since": "2026-11-15T15:19:51.088Z",
+    "pending": null
+  },
+  "comcast": {
+    "current": {
+      "h2Alpn": "h2",
+      "h3Advertised": false,
+      "failures": "none",
+      "getFailures": "none",
+      "padding": [
+        "none"
+      ],
+      "policy": {
+        "qnameMinimisation": "no",
+        "clientSubnet": "none",
+        "nxdomain": "nxdomain",
+        "dualStack": "dual-stack",
+        "privacyNotice": "ok"
+      },
+      "reconnects": "some",
+      "closeKinds": [
+        "close"
+      ],
+      "idleSurvived": true,
+      "h3": null
+    },
+    "since": "2026-12-10T16:26:57.996Z",
+    "pending": null
+  },
+  "shaw": {
+    "current": {
+      "h2Alpn": "",
+      "h3Advertised": false,
+      "failures": "all",
+      "getFailures": "all",
+      "padding": [],
+      "policy": {
+        "qnameMinimisation": "failed",
+        "clientSubnet": "failed",
+        "nxdomain": "failed",
+        "dualStack": "dual-stack",
+        "privacyNotice": "ok"
+      },
+      "reconnects": "all",
+      "closeKinds": [
+        "error-ECONNRESET"
+      ],
+      "idleSurvived": false,
+      "h3": null
+    },
+    "since": "2026-12-10T16:26:57.996Z",
     "pending": null
   }
 }
