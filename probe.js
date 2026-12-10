@@ -24,6 +24,10 @@ const PROVIDERS = {
   cira: 'https://private.canadianshield.cira.ca/dns-query',
   wikimedia: 'https://wikimedia-dns.org/dns-query',
   quad9: 'https://dns.quad9.net/dns-query',
+  // ISP steering partners: meant for their own customers, so they may refuse
+  // connections from elsewhere (Shaw resets the TLS handshake).
+  comcast: 'https://doh.xfinity.com/dns-query',
+  shaw: 'https://dns.shaw.ca/dns-query',
 };
 
 const QUERIES = parseInt(process.env.QUERIES || '200', 10);

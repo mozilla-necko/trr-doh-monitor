@@ -3,8 +3,10 @@
 **[Current status](STATUS.md)**
 
 Probes Firefox's TRR partner DoH servers (Cloudflare, NextDNS, CIRA, Wikimedia,
-Quad9) every 2 hours from GitHub Actions and opens an issue when a provider's
-behavior changes.
+Quad9, and the ISP steering partners Comcast and Shaw) every 2 hours from
+GitHub Actions and opens an issue when a provider's behavior changes. The ISP
+steering partners serve their own networks: Shaw refuses connections from
+elsewhere, so it shows as failing.
 
 Each run, per provider (about 20s in total):
 
@@ -28,7 +30,7 @@ labelled by what changed (`failures`, `idle-timeout`, `reconnects`,
 `failures` label.
 
 Every 6 hours, a second workflow measures how long each server (all but
-Wikimedia) keeps an idle
+Wikimedia and Shaw) keeps an idle
 connection open (up to 600s) over HTTP/2, and over HTTP/3 with `h3_idle.py`
 (aioquic) for providers that advertise it. Both use a long local idle timeout
 and send no pings, so the server's own limit is what ends the connection.
