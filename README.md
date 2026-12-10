@@ -10,6 +10,8 @@ Each run, per provider (about 20s in total):
 
 - 200 DoH queries over HTTP/2, 50ms apart, one at a time; counts failures and
   how often the server closed the connection (and how: GOAWAY, close, reset).
+  Failures are recorded by kind (timeout, HTTP status, DNS rcode, connection
+  error), shown on the status page and in change issues.
 - Whether the server advertises HTTP/3 through Alt-Svc.
 - Whether a connection survives 20s of idle.
 - Connection time (TCP and TLS for h2, QUIC handshake for h3) and per-query

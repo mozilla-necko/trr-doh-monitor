@@ -7,6 +7,9 @@
 // CURL_H3: command that runs an HTTP/3-capable curl; the HTTP/3 checks are
 // skipped when it is unset.
 //
+// Failed queries are counted by kind (timeout, http-503, rcode-2, connect
+// errors, ...).
+//
 // In lifetime mode it instead measures how long each server keeps an idle
 // connection open, up to MAX_IDLE_SECONDS (600), over HTTP/2 and, when H3_IDLE
 // (a command that runs h3_idle.py) is set, over HTTP/3.
@@ -57,11 +60,13 @@ function encodeQuery(name) {
   return Buffer.from(bytes);
 }
 
+const count = (counts, key) => (counts[key] = (counts[key] || 0) + 1);
+
 // A single HTTP/2 session that records how long the TCP connect and TLS
 // handshake took, and how it ended.
 function openSession(url) {
   return new Promise(resolve => {
-    const s = { closed: false, end: null, altSvc: '', timing: null };
+    const s = { closed: false, connected: false, end: null, altSvc: '', timing: null };
     const host = new URL(url).hostname;
     const start = now();
     let lookup = start;
@@ -78,7 +83,10 @@ function openSession(url) {
       },
     });
     const settle = () => resolve(s);
-    s.session.on('connect', settle);
+    s.session.on('connect', () => {
+      s.connected = true;
+      settle();
+    });
     s.session.on('goaway', code => {
       s.end = s.end || `goaway-${code}`;
     });
@@ -95,11 +103,14 @@ function openSession(url) {
   });
 }
 
-// Sends one DoH query; resolves with true if it got a usable DNS answer, and
-// records the response time in s.lastMs.
+// Sends one DoH query. Resolves with { ok: true, ms } for a usable DNS answer,
+// or with { ok: false, kind } saying why it failed.
 function query(s, url, name) {
   return new Promise(resolve => {
-    if (s.closed || s.session.destroyed) return resolve(false);
+    if (s.closed || s.session.destroyed) {
+      const kind = s.connected ? 'closed' : `connect-${s.end || 'failed'}`;
+      return resolve({ ok: false, kind });
+    }
     const start = now();
     const body = encodeQuery(name);
     let req;
@@ -112,11 +123,11 @@ function query(s, url, name) {
         'content-length': body.length,
       });
     } catch (e) {
-      return resolve(false);
+      return resolve({ ok: false, kind: `request-${e.code || 'error'}` });
     }
     const timer = setTimeout(() => {
       req.close();
-      resolve(false);
+      resolve({ ok: false, kind: 'timeout' });
     }, REQUEST_TIMEOUT_MS);
     let status = 0;
     const chunks = [];
@@ -127,14 +138,18 @@ function query(s, url, name) {
     req.on('data', c => chunks.push(c));
     req.on('end', () => {
       clearTimeout(timer);
+      const ms = now() - start;
       const buf = Buffer.concat(chunks);
-      const rcode = buf.length >= 12 ? buf[3] & 0x0f : -1;
-      s.lastMs = now() - start;
-      resolve(status == 200 && (rcode == 0 || rcode == 3));
+      if (!status) return resolve({ ok: false, kind: 'no-response' });
+      if (status != 200) return resolve({ ok: false, kind: `http-${status}` });
+      if (buf.length < 12) return resolve({ ok: false, kind: 'short-response' });
+      const rcode = buf[3] & 0x0f;
+      if (rcode != 0 && rcode != 3) return resolve({ ok: false, kind: `rcode-${rcode}` });
+      resolve({ ok: true, ms, buf });
     });
-    req.on('error', () => {
+    req.on('error', e => {
       clearTimeout(timer);
-      resolve(false);
+      resolve({ ok: false, kind: `stream-${e.code || 'error'}` });
     });
     req.end(body);
   });
@@ -148,6 +163,7 @@ async function series(url) {
     altSvc: '',
     connections: 1,
     failures: 0,
+    failureKinds: {},
     ends: [],
   };
   const tcpMs = [];
@@ -170,10 +186,12 @@ async function series(url) {
         s = await openSession(url);
         recordConnect();
       }
-      if (await query(s, url, DOMAINS[i % DOMAINS.length])) {
-        responseMs.push(s.lastMs);
+      const r = await query(s, url, DOMAINS[i % DOMAINS.length]);
+      if (r.ok) {
+        responseMs.push(r.ms);
       } else {
         result.failures++;
+        count(result.failureKinds, r.kind);
       }
       if (DELAY_MS) await sleep(DELAY_MS);
     }
@@ -189,20 +207,22 @@ async function series(url) {
 // Checks that a connection survives IDLE_SECONDS without traffic.
 async function idle(url) {
   const s = await openSession(url);
-  if (!(await query(s, url, 'example.com'))) {
+  const first = await query(s, url, 'example.com');
+  if (!first.ok) {
     s.session.destroy();
-    return { survived: false, end: s.end || 'first-query-failed' };
+    return { survived: false, end: s.end || 'first-query-failed', failure: first.kind };
   }
   await sleep(IDLE_SECONDS * 1000);
-  const survived = !s.closed && (await query(s, url, 'example.com'));
+  const second = s.closed ? null : await query(s, url, 'example.com');
+  const survived = !!(second && second.ok);
   const end = s.end;
   s.session.close();
-  return { survived, end };
+  return { survived, end, ...(second && !second.ok && { failure: second.kind }) };
 }
 
 // Runs curl over HTTP/3 only, one query per name, at the given rate (curl's
-// --rate syntax). Resolves with the number of failed queries and the number of
-// connections opened.
+// --rate syntax). Resolves with the number of failed queries (and their kinds)
+// and the number of connections opened.
 function curlH3(url, names, rate) {
   return new Promise(resolve => {
     let config = [
@@ -211,7 +231,7 @@ function curlH3(url, names, rate) {
       `rate = "${rate}"`,
       `max-time = ${REQUEST_TIMEOUT_MS / 1000}`,
       'header = "accept: application/dns-message"',
-      'write-out = "%{http_code} %{http_version} %{num_connects} %{time_namelookup} %{time_appconnect} %{time_pretransfer} %{time_total}\\n"',
+      'write-out = "%{http_code} %{http_version} %{num_connects} %{time_namelookup} %{time_appconnect} %{time_pretransfer} %{time_total} %{exitcode}\\n"',
     ];
     for (const name of names) {
       const dns = encodeQuery(name).toString('base64url');
@@ -220,17 +240,32 @@ function curlH3(url, names, rate) {
     const curl = spawn(CURL_H3[0], [...CURL_H3.slice(1), '-K', '-']);
     let out = '';
     curl.stdout.on('data', d => (out += d));
-    curl.on('error', () => resolve({ failures: names.length, connections: 0, missing: true }));
+    curl.on('error', () =>
+      resolve({
+        failures: names.length,
+        failureKinds: { 'curl-missing': names.length },
+        connections: 0,
+        missing: true,
+      })
+    );
     curl.on('close', () => {
       const lines = out.trim().split('\n').filter(Boolean);
       let failures = names.length - lines.length;
+      const failureKinds = failures ? { 'no-output': failures } : {};
       let connections = 0;
       const handshakeMs = [];
       const responseMs = [];
       for (const line of lines) {
-        const [code, version, connects, lookup, appconnect, pretransfer, total] = line.split(' ');
+        const [code, version, connects, lookup, appconnect, pretransfer, total, exit] =
+          line.split(' ');
         const ok = code == '200' && version == '3';
-        if (!ok) failures++;
+        if (!ok) {
+          failures++;
+          // curl exit code 28 is its timeout; others are listed in man curl.
+          if (code == '000') count(failureKinds, exit == '28' ? 'timeout' : `curl-${exit}`);
+          else if (code != '200') count(failureKinds, `http-${code}`);
+          else count(failureKinds, `http-version-${version}`);
+        }
         const n = parseInt(connects, 10) || 0;
         connections += n;
         if (n && ok) handshakeMs.push((appconnect - lookup) * 1000);
@@ -238,6 +273,7 @@ function curlH3(url, names, rate) {
       }
       resolve({
         failures,
+        failureKinds,
         connections,
         timing: { handshake: stats(handshakeMs), response: stats(responseMs) },
       });
@@ -294,12 +330,13 @@ async function probe(name) {
 // advertised, and a function that waits for the server to end the connection.
 async function h2Lifetime(url) {
   const s = await openSession(url);
-  const ok = await query(s, url, 'example.com');
+  const first = await query(s, url, 'example.com');
+  const ok = first.ok;
   const h3Advertised = /\bh3=/.test(s.altSvc);
   async function wait() {
     if (!ok) {
       s.session.destroy();
-      return { ok, end: s.end || 'first-query-failed' };
+      return { ok, end: s.end || 'first-query-failed', failure: first.kind };
     }
     const start = Date.now();
     const ended = new Promise(r => {

@@ -40,6 +40,12 @@ const latest = p => (p.pending ? p.pending.signature : p.current);
 const pending = p =>
   p.pending ? ` → **changed ${day(p.pending.first)}, not yet confirmed (${p.pending.runs} run)**` : '';
 
+// Why queries failed, most common first, e.g. " (timeout ×3, http-503 ×1)".
+function kinds(series) {
+  const k = Object.entries((series && series.failureKinds) || {}).sort((a, b) => b[1] - a[1]);
+  return k.length ? ` (${k.map(([kind, n]) => `${kind} ×${n}`).join(', ')})` : '';
+}
+
 // Old history lines stored a summary instead of the raw results.
 function reconnects(p) {
   return p.series ? p.series.connections - 1 : p.reconnects;
@@ -64,8 +70,11 @@ for (const [name, p] of Object.entries(probe)) {
   const raw = last && last.providers[name];
   const n = raw ? ` ${reconnects(raw)}` : '';
   const h3n = raw && h3Reconnects(raw) !== null ? ` ${h3Reconnects(raw)}` : '';
-  const f = raw ? ` ${raw.series ? raw.series.failures : raw.failures}` : '';
-  const h3f = raw && raw.h3 ? ` ${raw.h3.series ? raw.h3.series.failures : raw.h3.failures}` : '';
+  const f = raw ? ` ${raw.series ? raw.series.failures : raw.failures}${kinds(raw.series)}` : '';
+  const h3f =
+    raw && raw.h3
+      ? ` ${raw.h3.series ? raw.h3.series.failures : raw.h3.failures}${kinds(raw.h3.series)}`
+      : '';
   const h3 = c.h3
     ? [mark(c.h3.failures) + h3f, mark(c.h3.reconnects) + h3n, mark(c.h3.idleSurvived)]
     : ['—', '—', '—'];
