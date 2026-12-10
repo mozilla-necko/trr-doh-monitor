@@ -1,6 +1,6 @@
 # TRR DoH monitor status
 
-Updated 2026-12-10 13:07 UTC. Last request probe: 2026-12-10 13:07 UTC. Last idle lifetime run: none.
+Updated 2026-12-10 13:20 UTC. Last request probe: 2026-12-10 13:07 UTC. Last idle lifetime run: 2026-12-10 13:17 UTC.
 
 ✅ as expected, ⚠️ some queries affected, ❌ all queries affected or check failed. Values are from the latest run; "since" is when the confirmed state began.
 
@@ -30,13 +30,20 @@ Response time per query in the latest run: `█` up to the median, `▒` up to t
 
 | provider | h2 | h3 | since |
 |---|---|---|---|
-| cloudflare | 240-420s, GOAWAY (0) | 150-240s, close-256 | 2026-11-15 23:18 UTC |
-| nextdns | 150-240s, GOAWAY (0) | — | 2026-11-15 15:42 UTC |
-| cira | 240-420s, closed | — | 2026-11-15 23:18 UTC |
-| quad9 | 150-240s, closed | 150-240s, QUIC idle timeout | 2026-11-15 15:42 UTC |
+| cloudflare | 400s, GOAWAY (0) | 180s, close-256 | 2026-11-15 23:18 UTC |
+| nextdns | 180s, GOAWAY (0) | — | 2026-11-15 15:42 UTC |
+| cira | 400s, closed | — | 2026-11-15 23:18 UTC |
+| quad9 | 180s, closed | 180s, QUIC idle timeout | 2026-11-15 15:42 UTC |
 
 ## Last 7 days
 
+Idle lifetime by run (h2 / h3, seconds):
+
+| run | cloudflare | nextdns | cira | quad9 |
+|---|---|---|---|---|
+| 2026-12-10 13:17 UTC | 400 / 180 | 180 / — | 400 / — | 180 / 180 |
+
 ## Recent changes
 
+- [#2 TRR provider behavior changed 2026-12-10](https://github.com/mozilla-necko/trr-doh-monitor/issues/2)
 - [#1 TRR idle lifetime changed 2026-11-16](https://github.com/mozilla-necko/trr-doh-monitor/issues/1)
