@@ -31,6 +31,7 @@ function changedFields(from, to) {
 
 // The issue label for a changed signature field.
 function category(field) {
+  if (field.startsWith('policy.')) return 'policy';
   if (/failures/i.test(field)) return 'failures';
   if (/idle|lifetime|^h[23]\.end$/.test(field)) return 'idle-timeout';
   if (/reconnects|closeKinds/.test(field)) return 'reconnects';

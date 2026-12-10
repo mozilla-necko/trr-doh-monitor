@@ -28,6 +28,13 @@ Each run, per provider (about 20s in total):
   over HTTP/3, using curl (Node has no HTTP/3 client) from the
   `alpine/curl-http3` image.
 
+Checks of the [TRR policy](https://wiki.mozilla.org/Security/DOH-resolver-policy)'s
+technical requirements, in their own section of the status page and
+labelled `policy` in issues:
+
+- QNAME minimisation (privacy 6), with internet.nl's `qnamemintest.internet.nl`
+  test.
+
 The result is reduced to a coarse signature (for example reconnects
 none/some/all). A change is reported only once the new signature has been seen
 2 runs in a row, to ignore one-off network blips. Issues are titled and

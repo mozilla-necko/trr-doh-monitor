@@ -103,6 +103,27 @@ for (const [name, p] of Object.entries(probe)) {
   out += `${c.h3Advertised ? 'advertised' : 'no'} | ${h3.join(' | ')} | ${day(p.since)}${pending(p)} |\n`;
 }
 
+// Checks of the TRR policy's technical requirements
+// (https://wiki.mozilla.org/Security/DOH-resolver-policy): signature field,
+// column title, and the value that passes.
+const POLICY_CHECKS = [
+  { key: 'qnameMinimisation', title: 'QNAME minimisation (P6)', pass: 'yes' },
+];
+out += `\n## TRR policy checks\n\n`;
+out += `Technical requirements of the [TRR policy](https://wiki.mozilla.org/Security/DOH-resolver-policy) `;
+out += `that can be checked from outside; P = privacy requirement, F = performance, B = blocking & modification.\n\n`;
+out += `| provider | ${POLICY_CHECKS.map(c => c.title).join(' | ')} |\n`;
+out += `|---|${POLICY_CHECKS.map(() => '---').join('|')}|\n`;
+for (const [name, p] of Object.entries(probe)) {
+  const policy = latest(p).policy || {};
+  const cell = c => {
+    const v = policy[c.key];
+    if (v === undefined) return '—';
+    return `${v === c.pass ? '✅' : v == 'failed' ? '⚠️' : '❌'} ${v}`;
+  };
+  out += `| ${name} | ${POLICY_CHECKS.map(cell).join(' | ')} |\n`;
+}
+
 out += `\n## Timing\n\n`;
 out += `Response time per query in the latest run: \`█\` up to the median, \`▒\` up to the 90th percentile, on one scale for all providers. `;
 out += `Trend: each run's median h2 response time over the last ${DAYS} days, scaled per provider. `;

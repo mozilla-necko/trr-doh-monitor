@@ -59,15 +59,17 @@ function stats(values) {
   return { median: pick(0.5), p90: pick(0.9), max: Math.round(v[v.length - 1]), n: v.length };
 }
 
-// An A query for name. Unless PADDING is 0, it carries an EDNS OPT record with
-// a padding option (RFC 7830) that brings it to a multiple of PADDING bytes, as
-// Firefox does (network.trr.padding.length).
-function encodeQuery(name) {
+const TYPES = { A: 1, TXT: 16, AAAA: 28 };
+
+// A query for name (type A unless given). Unless PADDING is 0, it carries an
+// EDNS OPT record with a padding option (RFC 7830) that brings it to a
+// multiple of PADDING bytes, as Firefox does (network.trr.padding.length).
+function encodeQuery(name, type = TYPES.A) {
   const bytes = [0, 0, 0x01, 0x00, 0, 1, 0, 0, 0, 0, 0, PADDING ? 1 : 0];
   for (const part of name.split('.')) {
     bytes.push(part.length, ...Buffer.from(part, 'latin1'));
   }
-  bytes.push(0, 0x00, 0x01, 0x00, 0x01);
+  bytes.push(0, type >> 8, type & 0xff, 0x00, 0x01);
   if (PADDING) {
     // Root name, type OPT, UDP payload size 4096, no extended rcode or flags.
     const opt = [0, 0, 41, 0x10, 0x00, 0, 0, 0, 0];
@@ -80,11 +82,12 @@ function encodeQuery(name) {
   return Buffer.from(bytes);
 }
 
-// Reads a DNS response's rcode and whether its OPT record has a padding
-// option. Returns null for a message too short to have a header.
+// Reads a DNS response's rcode, its answer records ({ type, data } with the
+// raw rdata), and whether its OPT record has a padding option. Returns null
+// for a message too short to have a header.
 function parseResponse(buf) {
   if (buf.length < 12) return null;
-  const result = { rcode: buf[3] & 0x0f, padded: false };
+  const result = { rcode: buf[3] & 0x0f, answers: [], padded: false };
   const [qd, an, ns, ar] = [4, 6, 8, 10].map(o => buf.readUInt16BE(o));
   let off = 12;
   const skipName = () => {
@@ -105,6 +108,7 @@ function parseResponse(buf) {
       const type = buf.readUInt16BE(off);
       const rdlen = buf.readUInt16BE(off + 8);
       off += 10;
+      if (i < an) result.answers.push({ type, data: buf.subarray(off, off + rdlen) });
       for (let o = off; type == 41 && o + 4 <= off + rdlen; ) {
         if (buf.readUInt16BE(o) == 12) result.padded = true;
         o += 4 + buf.readUInt16BE(o + 2);
@@ -122,6 +126,19 @@ function parseResponse(buf) {
 function paddingKind(buf, parsed) {
   if (!parsed.padded) return 'none';
   return buf.length % 468 == 0 ? 'block-468' : 'other';
+}
+
+// The text of the TXT records among answers, each record's strings joined.
+function txt(answers) {
+  return answers
+    .filter(a => a.type == TYPES.TXT)
+    .map(({ data }) => {
+      let s = '';
+      for (let o = 0; o < data.length; o += 1 + data[o]) {
+        s += data.subarray(o + 1, o + 1 + data[o]).toString('latin1');
+      }
+      return s;
+    });
 }
 
 const count = (counts, key) => (counts[key] = (counts[key] || 0) + 1);
@@ -168,16 +185,16 @@ function openSession(url) {
 }
 
 // Sends one DoH query with method POST (Firefox's default) or GET (with
-// network.trr.useGET). Resolves with { ok: true, ms } for a usable DNS answer,
-// or with { ok: false, kind } saying why it failed.
-function query(s, url, name, method = 'POST') {
+// network.trr.useGET). Resolves with { ok: true, ms, rcode, answers, padding }
+// for a usable DNS answer, or with { ok: false, kind } saying why it failed.
+function query(s, url, name, method = 'POST', type = TYPES.A) {
   return new Promise(resolve => {
     if (s.closed || s.session.destroyed) {
       const kind = s.connected ? 'closed' : `connect-${s.end || 'failed'}`;
       return resolve({ ok: false, kind });
     }
     const start = now();
-    const body = encodeQuery(name);
+    const body = encodeQuery(name, type);
     const path = new URL(url).pathname;
     const headers =
       method == 'GET'
@@ -216,7 +233,8 @@ function query(s, url, name, method = 'POST') {
       if (parsed.rcode != 0 && parsed.rcode != 3) {
         return resolve({ ok: false, kind: `rcode-${parsed.rcode}` });
       }
-      resolve({ ok: true, ms, padding: paddingKind(buf, parsed) });
+      const { rcode, answers } = parsed;
+      resolve({ ok: true, ms, rcode, answers, padding: paddingKind(buf, parsed) });
     });
     req.on('error', e => {
       clearTimeout(timer);
@@ -368,6 +386,24 @@ async function h3(url) {
   };
 }
 
+// One query on its own connection, for the TRR policy checks.
+async function lookup(url, name, type) {
+  const s = await openSession(url);
+  const r = await query(s, url, name, 'POST', type);
+  s.session.close();
+  return r;
+}
+
+// TRR policy, privacy requirement 6: the resolver must use QNAME
+// minimisation (RFC 9156). internet.nl's test zone answers this TXT query
+// with a "HOORAY" text only to resolvers that minimise.
+async function qnameMinimisation(url) {
+  const r = await lookup(url, 'qnamemintest.internet.nl', TYPES.TXT);
+  if (!r.ok) return { result: 'failed', failure: r.kind };
+  const text = txt(r.answers);
+  return { result: text.some(t => t.startsWith('HOORAY')) ? 'yes' : 'no', text };
+}
+
 function bucket(n, total) {
   if (n == 0) return 'none';
   return n >= total ? 'all' : 'some';
@@ -378,13 +414,14 @@ async function probe(name) {
   const idleDone = idle(url);
   const s = await series(url);
   const h3Advertised = /\bh3=/.test(s.altSvc);
-  const [i, q, g] = await Promise.all([
+  const [i, q, g, qmin] = await Promise.all([
     idleDone,
     h3Advertised && CURL_H3 ? h3(url) : null,
     series(url, 'GET', GET_QUERIES),
+    qnameMinimisation(url),
   ]);
   return {
-    raw: { series: s, get: g, idle: i, h3: q },
+    raw: { series: s, get: g, idle: i, h3: q, policy: { qnameMinimisation: qmin } },
     signature: {
       h2Alpn: s.alpn,
       h3Advertised,
@@ -392,6 +429,9 @@ async function probe(name) {
       getFailures: bucket(g.failures, GET_QUERIES),
       // Kinds of response padding seen, e.g. ["block-468"] (RFC 8467).
       padding: Object.keys(s.padding).sort(),
+      policy: {
+        qnameMinimisation: qmin.result,
+      },
       reconnects: bucket(s.connections - 1, QUERIES),
       closeKinds: [...new Set(s.ends)].sort(),
       idleSurvived: i.survived,
