@@ -115,8 +115,18 @@ const POLICY_CHECKS = [
 out += `\n## TRR policy checks\n\n`;
 out += `Technical requirements of the [TRR policy](https://wiki.mozilla.org/Security/DOH-resolver-policy) `;
 out += `that can be checked from outside; P = privacy requirement, F = performance, B = blocking & modification.\n\n`;
-out += `| provider | ${POLICY_CHECKS.map(c => c.title).join(' | ')} |\n`;
-out += `|---|${POLICY_CHECKS.map(() => '---').join('|')}|\n`;
+out += `DoH vs DNS53 (F2, shown but not alerted on): median DoH response time against plain DNS to the provider's own DNS53 address in the latest run; ✅ when DoH is within 2× + 10ms.\n\n`;
+out += `| provider | ${POLICY_CHECKS.map(c => c.title).join(' | ')} | DoH vs DNS53 (F2) |\n`;
+out += `|---|${POLICY_CHECKS.map(() => '---').join('|')}|---|\n`;
+// DoH vs DNS53 median response time from a raw result.
+function performance(raw) {
+  const perf = raw && raw.policy && raw.policy.performance;
+  if (!perf) return '—';
+  if (perf.result == 'no-dns53') return 'no DNS53 service to compare';
+  if (perf.result == 'failed') return '⚠️ failed';
+  const m = perf.result == 'comparable' ? '✅' : '❌';
+  return `${m} ${perf.dohMedian} / ${perf.dns53Median} ms`;
+}
 for (const [name, p] of Object.entries(probe)) {
   const policy = latest(p).policy || {};
   const cell = c => {
@@ -124,7 +134,8 @@ for (const [name, p] of Object.entries(probe)) {
     if (v === undefined) return '—';
     return `${v === c.pass ? '✅' : v == 'failed' ? '⚠️' : '❌'} ${v}`;
   };
-  out += `| ${name} | ${POLICY_CHECKS.map(cell).join(' | ')} |\n`;
+  const perf = performance(last && last.providers[name]);
+  out += `| ${name} | ${POLICY_CHECKS.map(cell).join(' | ')} | ${perf} |\n`;
 }
 
 out += `\n## Timing\n\n`;

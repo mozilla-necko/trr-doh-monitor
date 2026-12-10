@@ -42,6 +42,11 @@ labelled `policy` in issues:
 - Dual stack (performance 1): the resolver's host must have both A and AAAA
   records. A TLS connection to each is also tried and recorded, but GitHub's
   runners have no IPv6, so IPv6 reachability isn't alerted on.
+- Performance comparable to DNS53 (performance 2): the median DoH response
+  time against 20 plain DNS queries to the provider's own DNS53 address
+  (Cloudflare, NextDNS, CIRA, Quad9; the others have none open to the
+  runner). Shown on the status page, not alerted on, as response times vary
+  between runs.
 - Idle connections kept open at least 180s (performance 3), from the idle
   lifetime workflow below; changes are labelled `idle-timeout`.
 

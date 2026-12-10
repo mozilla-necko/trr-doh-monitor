@@ -19,6 +19,7 @@
 const http2 = require('http2');
 const tls = require('tls');
 const { spawn } = require('child_process');
+const dgram = require('dgram');
 const dns = require('dns').promises;
 
 const PROVIDERS = {
@@ -32,6 +33,17 @@ const PROVIDERS = {
   comcast: 'https://doh.xfinity.com/dns-query',
   shaw: 'https://dns.shaw.ca/dns-query',
 };
+
+// Each provider's plain DNS (DNS53) address, for comparing response times.
+// Wikimedia has no DNS53 service; Comcast's and Shaw's serve only their
+// customers.
+const DNS53 = {
+  cloudflare: '1.1.1.1',
+  nextdns: '45.90.28.0',
+  cira: '149.112.121.10',
+  quad9: '9.9.9.9',
+};
+const DNS53_QUERIES = 20;
 
 const QUERIES = parseInt(process.env.QUERIES || '200', 10);
 const GET_QUERIES = parseInt(process.env.GET_QUERIES || '50', 10);
@@ -470,6 +482,51 @@ async function dualStack(url) {
   return { result, ipv4, ipv6 };
 }
 
+// Response time of one plain DNS query over UDP, or null if none came back.
+function dns53Query(server, name) {
+  return new Promise(resolve => {
+    const socket = dgram.createSocket('udp4');
+    const start = now();
+    const done = ms => {
+      clearTimeout(timer);
+      socket.close();
+      resolve(ms);
+    };
+    const timer = setTimeout(() => done(null), 3000);
+    socket.on('message', () => done(now() - start));
+    socket.on('error', () => done(null));
+    socket.send(encodeQuery(name), 53, server);
+  });
+}
+
+// TRR policy, performance requirement 2: DoH performance should be
+// comparable to DNS53. Compares the median DoH response time over an open
+// connection with the median of DNS53_QUERIES plain DNS queries for the same
+// names to the provider's own DNS53 address. "comparable" allows DoH up to
+// twice the DNS53 time plus 10ms.
+async function dns53Comparison(name, dohTiming) {
+  const server = DNS53[name];
+  if (!server) return { result: 'no-dns53' };
+  const ms = [];
+  let failures = 0;
+  for (let i = 0; i < DNS53_QUERIES; i++) {
+    const t = await dns53Query(server, DOMAINS[i % DOMAINS.length]);
+    if (t === null) failures++;
+    else ms.push(t);
+    await sleep(DELAY_MS);
+  }
+  const dns53 = stats(ms);
+  const doh = dohTiming && dohTiming.response;
+  if (!dns53 || !doh) return { result: 'failed', dns53, failures };
+  const comparable = doh.median <= 2 * dns53.median + 10;
+  return {
+    result: comparable ? 'comparable' : 'slower',
+    dohMedian: doh.median,
+    dns53Median: dns53.median,
+    failures,
+  };
+}
+
 function bucket(n, total) {
   if (n == 0) return 'none';
   return n >= total ? 'all' : 'some';
@@ -480,7 +537,7 @@ async function probe(name) {
   const idleDone = idle(url);
   const s = await series(url);
   const h3Advertised = /\bh3=/.test(s.altSvc);
-  const [i, q, g, qmin, ecs, nx, stack] = await Promise.all([
+  const [i, q, g, qmin, ecs, nx, stack, perf] = await Promise.all([
     idleDone,
     h3Advertised && CURL_H3 ? h3(url) : null,
     series(url, 'GET', GET_QUERIES),
@@ -488,6 +545,7 @@ async function probe(name) {
     clientSubnet(url),
     nxdomain(url),
     dualStack(url),
+    dns53Comparison(name, s.timing),
   ]);
   return {
     raw: {
@@ -495,7 +553,15 @@ async function probe(name) {
       get: g,
       idle: i,
       h3: q,
-      policy: { qnameMinimisation: qmin, clientSubnet: ecs, nxdomain: nx, dualStack: stack },
+      // performance is not in the signature: response times vary too much
+      // from run to run to alert on.
+      policy: {
+        qnameMinimisation: qmin,
+        clientSubnet: ecs,
+        nxdomain: nx,
+        dualStack: stack,
+        performance: perf,
+      },
     },
     signature: {
       h2Alpn: s.alpn,
