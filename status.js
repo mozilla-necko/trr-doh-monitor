@@ -110,6 +110,7 @@ const POLICY_CHECKS = [
   { key: 'qnameMinimisation', title: 'QNAME minimisation (P6)', pass: 'yes' },
   { key: 'clientSubnet', title: 'ECS to unencrypted authoritative (P5)', pass: 'none' },
   { key: 'nxdomain', title: 'accurate NXDOMAIN (B3)', pass: 'nxdomain' },
+  { key: 'dualStack', title: 'IPv4 + IPv6 addresses (F1)', pass: 'dual-stack' },
 ];
 out += `\n## TRR policy checks\n\n`;
 out += `Technical requirements of the [TRR policy](https://wiki.mozilla.org/Security/DOH-resolver-policy) `;

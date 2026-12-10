@@ -39,6 +39,9 @@ labelled `policy` in issues:
   servers received.
 - Accurate NXDOMAIN (blocking & modification 3): a random name under
   mozilla.org and under `.invalid` must get NXDOMAIN with no answer.
+- Dual stack (performance 1): the resolver's host must have both A and AAAA
+  records. A TLS connection to each is also tried and recorded, but GitHub's
+  runners have no IPv6, so IPv6 reachability isn't alerted on.
 
 The result is reduced to a coarse signature (for example reconnects
 none/some/all). A change is reported only once the new signature has been seen

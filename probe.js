@@ -19,6 +19,7 @@
 const http2 = require('http2');
 const tls = require('tls');
 const { spawn } = require('child_process');
+const dns = require('dns').promises;
 
 const PROVIDERS = {
   cloudflare: 'https://mozilla.cloudflare-dns.com/dns-query',
@@ -438,6 +439,37 @@ async function nxdomain(url) {
   };
 }
 
+// Whether a TLS connection to address on port 443 succeeds: 'ok' or the error.
+function tlsReachable(address, host) {
+  return new Promise(resolve => {
+    const socket = tls.connect({ host: address, port: 443, servername: host, ALPNProtocols: ['h2'] });
+    const done = r => {
+      socket.destroy();
+      resolve(r);
+    };
+    socket.setTimeout(5000, () => done('timeout'));
+    socket.once('secureConnect', () => done('ok'));
+    socket.once('error', e => done(e.code || 'error'));
+  });
+}
+
+// TRR policy, performance requirement 1: the resolver must be reachable over
+// IPv4 and IPv6. Looks up the host's A and AAAA records and tries a TLS
+// connection to one address of each. GitHub's runners have no IPv6, so the
+// result only says which kinds of address exist; the connection results
+// are kept alongside (ENETUNREACH for IPv6 means the runner has none).
+async function dualStack(url) {
+  const host = new URL(url).hostname;
+  const [v4, v6] = await Promise.all(
+    [dns.resolve4, dns.resolve6].map(f => f(host).catch(() => []))
+  );
+  const [ipv4, ipv6] = await Promise.all(
+    [v4, v6].map(a => (a.length ? tlsReachable(a[0], host) : 'no-address'))
+  );
+  const result = v4.length && v6.length ? 'dual-stack' : v4.length ? 'ipv4-only' : v6.length ? 'ipv6-only' : 'failed';
+  return { result, ipv4, ipv6 };
+}
+
 function bucket(n, total) {
   if (n == 0) return 'none';
   return n >= total ? 'all' : 'some';
@@ -448,13 +480,14 @@ async function probe(name) {
   const idleDone = idle(url);
   const s = await series(url);
   const h3Advertised = /\bh3=/.test(s.altSvc);
-  const [i, q, g, qmin, ecs, nx] = await Promise.all([
+  const [i, q, g, qmin, ecs, nx, stack] = await Promise.all([
     idleDone,
     h3Advertised && CURL_H3 ? h3(url) : null,
     series(url, 'GET', GET_QUERIES),
     qnameMinimisation(url),
     clientSubnet(url),
     nxdomain(url),
+    dualStack(url),
   ]);
   return {
     raw: {
@@ -462,7 +495,7 @@ async function probe(name) {
       get: g,
       idle: i,
       h3: q,
-      policy: { qnameMinimisation: qmin, clientSubnet: ecs, nxdomain: nx },
+      policy: { qnameMinimisation: qmin, clientSubnet: ecs, nxdomain: nx, dualStack: stack },
     },
     signature: {
       h2Alpn: s.alpn,
@@ -475,6 +508,7 @@ async function probe(name) {
         qnameMinimisation: qmin.result,
         clientSubnet: ecs.result,
         nxdomain: nx.result,
+        dualStack: stack.result,
       },
       reconnects: bucket(s.connections - 1, QUERIES),
       closeKinds: [...new Set(s.ends)].sort(),
