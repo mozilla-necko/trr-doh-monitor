@@ -16,6 +16,10 @@ Each run, per provider (about 20s in total):
   error), shown on the status page and in change issues.
 - 50 queries over HTTP/2 using GET (`?dns=`) instead of POST, as Firefox
   sends with `network.trr.useGET`; counts failures by kind.
+- EDNS(0) padding (TRR policy, privacy requirement 7): queries are padded to
+  128-byte blocks as Firefox pads them, and each response is classified as
+  padded to 468-byte blocks (RFC 8467's recommended server policy), padded
+  otherwise, or unpadded.
 - Whether the server advertises HTTP/3 through Alt-Svc.
 - Whether a connection survives 20s of idle.
 - Connection time (TCP and TLS for h2, QUIC handshake for h3) and per-query

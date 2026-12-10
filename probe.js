@@ -4,7 +4,8 @@
 //
 // Usage: node probe.js [lifetime] [provider ...]   (default: all providers)
 // Env: QUERIES (200), GET_QUERIES (50), CONCURRENCY (1), DELAY_MS (50),
-// IDLE_SECONDS (20),
+// IDLE_SECONDS (20), PADDING (128: pad queries to this block size with EDNS
+// padding, as Firefox does; 0 sends no EDNS record),
 // CURL_H3: command that runs an HTTP/3-capable curl; the HTTP/3 checks are
 // skipped when it is unset.
 //
@@ -33,6 +34,7 @@ const PROVIDERS = {
 
 const QUERIES = parseInt(process.env.QUERIES || '200', 10);
 const GET_QUERIES = parseInt(process.env.GET_QUERIES || '50', 10);
+const PADDING = parseInt(process.env.PADDING || '128', 10);
 const CONCURRENCY = parseInt(process.env.CONCURRENCY || '1', 10);
 const DELAY_MS = parseInt(process.env.DELAY_MS || '50', 10);
 const IDLE_SECONDS = parseInt(process.env.IDLE_SECONDS || '20', 10);
@@ -57,13 +59,69 @@ function stats(values) {
   return { median: pick(0.5), p90: pick(0.9), max: Math.round(v[v.length - 1]), n: v.length };
 }
 
+// An A query for name. Unless PADDING is 0, it carries an EDNS OPT record with
+// a padding option (RFC 7830) that brings it to a multiple of PADDING bytes, as
+// Firefox does (network.trr.padding.length).
 function encodeQuery(name) {
-  const bytes = [0, 0, 0x01, 0x00, 0, 1, 0, 0, 0, 0, 0, 0];
+  const bytes = [0, 0, 0x01, 0x00, 0, 1, 0, 0, 0, 0, 0, PADDING ? 1 : 0];
   for (const part of name.split('.')) {
     bytes.push(part.length, ...Buffer.from(part, 'latin1'));
   }
   bytes.push(0, 0x00, 0x01, 0x00, 0x01);
+  if (PADDING) {
+    // Root name, type OPT, UDP payload size 4096, no extended rcode or flags.
+    const opt = [0, 0, 41, 0x10, 0x00, 0, 0, 0, 0];
+    const unpadded = bytes.length + opt.length + 2 + 4;
+    const pad = (PADDING - (unpadded % PADDING)) % PADDING;
+    const rdlen = 4 + pad;
+    bytes.push(...opt, rdlen >> 8, rdlen & 0xff, 0, 12, pad >> 8, pad & 0xff);
+    bytes.push(...new Array(pad).fill(0));
+  }
   return Buffer.from(bytes);
+}
+
+// Reads a DNS response's rcode and whether its OPT record has a padding
+// option. Returns null for a message too short to have a header.
+function parseResponse(buf) {
+  if (buf.length < 12) return null;
+  const result = { rcode: buf[3] & 0x0f, padded: false };
+  const [qd, an, ns, ar] = [4, 6, 8, 10].map(o => buf.readUInt16BE(o));
+  let off = 12;
+  const skipName = () => {
+    while (off < buf.length) {
+      const len = buf[off];
+      if (len == 0) return off++;
+      if ((len & 0xc0) == 0xc0) return (off += 2);
+      off += len + 1;
+    }
+  };
+  try {
+    for (let i = 0; i < qd; i++) {
+      skipName();
+      off += 4;
+    }
+    for (let i = 0; i < an + ns + ar; i++) {
+      skipName();
+      const type = buf.readUInt16BE(off);
+      const rdlen = buf.readUInt16BE(off + 8);
+      off += 10;
+      for (let o = off; type == 41 && o + 4 <= off + rdlen; ) {
+        if (buf.readUInt16BE(o) == 12) result.padded = true;
+        o += 4 + buf.readUInt16BE(o + 2);
+      }
+      off += rdlen;
+    }
+  } catch (e) {
+    // Truncated record: keep what was read so far.
+  }
+  return result;
+}
+
+// How a response to a padded query is padded: not at all, to the 468-byte
+// blocks RFC 8467 recommends for servers, or some other way.
+function paddingKind(buf, parsed) {
+  if (!parsed.padded) return 'none';
+  return buf.length % 468 == 0 ? 'block-468' : 'other';
 }
 
 const count = (counts, key) => (counts[key] = (counts[key] || 0) + 1);
@@ -153,10 +211,12 @@ function query(s, url, name, method = 'POST') {
       const buf = Buffer.concat(chunks);
       if (!status) return resolve({ ok: false, kind: 'no-response' });
       if (status != 200) return resolve({ ok: false, kind: `http-${status}` });
-      if (buf.length < 12) return resolve({ ok: false, kind: 'short-response' });
-      const rcode = buf[3] & 0x0f;
-      if (rcode != 0 && rcode != 3) return resolve({ ok: false, kind: `rcode-${rcode}` });
-      resolve({ ok: true, ms, buf });
+      const parsed = parseResponse(buf);
+      if (!parsed) return resolve({ ok: false, kind: 'short-response' });
+      if (parsed.rcode != 0 && parsed.rcode != 3) {
+        return resolve({ ok: false, kind: `rcode-${parsed.rcode}` });
+      }
+      resolve({ ok: true, ms, padding: paddingKind(buf, parsed) });
     });
     req.on('error', e => {
       clearTimeout(timer);
@@ -176,6 +236,7 @@ async function series(url, method = 'POST', total = QUERIES) {
     connections: 1,
     failures: 0,
     failureKinds: {},
+    padding: {},
     ends: [],
   };
   const tcpMs = [];
@@ -201,6 +262,7 @@ async function series(url, method = 'POST', total = QUERIES) {
       const r = await query(s, url, DOMAINS[i % DOMAINS.length], method);
       if (r.ok) {
         responseMs.push(r.ms);
+        if (PADDING) count(result.padding, r.padding);
       } else {
         result.failures++;
         count(result.failureKinds, r.kind);
@@ -328,6 +390,8 @@ async function probe(name) {
       h3Advertised,
       failures: bucket(s.failures, QUERIES),
       getFailures: bucket(g.failures, GET_QUERIES),
+      // Kinds of response padding seen, e.g. ["block-468"] (RFC 8467).
+      padding: Object.keys(s.padding).sort(),
       reconnects: bucket(s.connections - 1, QUERIES),
       closeKinds: [...new Set(s.ends)].sort(),
       idleSurvived: i.survived,

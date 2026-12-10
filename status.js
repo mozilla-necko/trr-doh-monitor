@@ -46,6 +46,14 @@ function kinds(series) {
   return k.length ? ` (${k.map(([kind, n]) => `${kind} ×${n}`).join(', ')})` : '';
 }
 
+// Response padding to padded queries (RFC 8467 recommends 468-byte blocks):
+// ✅ always block-468, ❌ never padded, ⚠️ anything else.
+function padding(kinds) {
+  if (!kinds || !kinds.length) return '—';
+  const m = kinds.join() == 'block-468' ? '✅' : kinds.join() == 'none' ? '❌' : '⚠️';
+  return `${m} ${kinds.join(', ')}`;
+}
+
 // Old history lines stored a summary instead of the raw results.
 function reconnects(p) {
   return p.series ? p.series.connections - 1 : p.reconnects;
@@ -69,10 +77,11 @@ const lastLifetime = lifetimeHistory.at(-1);
 out += `Last request probe: ${last ? day(last.time) + where(last) : 'none'}. `;
 out += `Last idle lifetime run: ${lastLifetime ? day(lastLifetime.time) + where(lastLifetime) : 'none'}.\n\n`;
 out += `✅ as expected, ⚠️ some queries affected, ❌ all queries affected or check failed. Values are from the latest run; "since" is when the confirmed state began.\n\n`;
+out += `Padding: how responses to queries padded to 128 bytes (as Firefox sends them) are padded: \`block-468\` is the RFC 8467 recommendation the TRR policy requires, \`none\` is unpadded, \`other\` is padded to other sizes.\n\n`;
 
 out += `## Request series and 20s idle\n\n`;
-out += `| provider | h2 failures | h2 GET failures | h2 reconnects | h2 idle | h3 | h3 failures | h3 reconnects | h3 idle | since |\n`;
-out += `|---|---|---|---|---|---|---|---|---|---|\n`;
+out += `| provider | h2 failures | h2 GET failures | h2 reconnects | h2 idle | padding | h3 | h3 failures | h3 reconnects | h3 idle | since |\n`;
+out += `|---|---|---|---|---|---|---|---|---|---|---|\n`;
 for (const [name, p] of Object.entries(probe)) {
   const c = latest(p);
   const raw = last && last.providers[name];
@@ -90,6 +99,7 @@ for (const [name, p] of Object.entries(probe)) {
     ? mark(c.getFailures) + (raw && raw.get ? ` ${raw.get.failures}${kinds(raw.get)}` : '')
     : '—';
   out += `| ${name} | ${mark(c.failures)}${f} | ${get} | ${mark(c.reconnects)}${n} | ${mark(c.idleSurvived)} | `;
+  out += `${padding(c.padding)} | `;
   out += `${c.h3Advertised ? 'advertised' : 'no'} | ${h3.join(' | ')} | ${day(p.since)}${pending(p)} |\n`;
 }
 
