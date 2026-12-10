@@ -2,14 +2,32 @@
 // change once a provider's new signature has been seen CONFIRM_RUNS runs in a
 // row, so one-off network blips don't alert.
 //
-// Usage: node compare.js <report.json> <state.json> <history.jsonl> <change.md>
-// Writes the updated state, appends a history line, and writes change.md only
-// when there is a confirmed change.
+// Usage: node compare.js <report.json> <state.json> <history.jsonl> <change.md> <change.json>
+// Writes the updated state, appends a history line, and writes change.md (the
+// issue body) and change.json ({ title, labels } for the issue) only when
+// there is a confirmed change.
 'use strict';
 const fs = require('fs');
 
 const CONFIRM_RUNS = parseInt(process.env.CONFIRM_RUNS || '2', 10);
-const [reportPath, statePath, historyPath, changePath] = process.argv.slice(2);
+const [reportPath, statePath, historyPath, changePath, changeMetaPath] = process.argv.slice(2);
+
+// Flattens nested signature objects into dotted fields, e.g. h3.failures.
+function flatten(o, prefix = '', out = {}) {
+  for (const [k, v] of Object.entries(o || {})) {
+    if (v && typeof v == 'object' && !Array.isArray(v)) flatten(v, `${prefix}${k}.`, out);
+    else out[prefix + k] = v;
+  }
+  return out;
+}
+
+// The issue label for a changed signature field.
+function category(field) {
+  if (/failures/i.test(field)) return 'failures';
+  if (/idle|lifetime|^h[23]\.end$/.test(field)) return 'idle-timeout';
+  if (/reconnects|closeKinds/.test(field)) return 'reconnects';
+  return 'protocol';
+}
 
 const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
 const state = fs.existsSync(statePath)
@@ -51,18 +69,26 @@ fs.appendFileSync(
 
 if (changes.length) {
   let md = '';
+  const labels = new Set();
   for (const c of changes) {
     md += `### ${c.name}\n\nSeen since ${c.since} (${CONFIRM_RUNS} runs in a row).\n\n`;
-    md += '| field | before | now |\n|---|---|---|\n';
-    for (const k of Object.keys({ ...c.from, ...c.to })) {
-      const a = JSON.stringify(c.from[k]);
-      const b = JSON.stringify(c.to[k]);
-      if (a != b) md += `| ${k} | \`${a}\` | \`${b}\` |\n`;
+    md += '| field | check | before | now |\n|---|---|---|---|\n';
+    const from = flatten(c.from);
+    const to = flatten(c.to);
+    for (const k of Object.keys({ ...from, ...to })) {
+      const a = JSON.stringify(from[k]);
+      const b = JSON.stringify(to[k]);
+      if (a == b) continue;
+      labels.add(category(k));
+      md += `| ${k} | ${category(k)} | \`${a}\` | \`${b}\` |\n`;
     }
     md += `\nLatest raw result:\n\n\`\`\`json\n${JSON.stringify(summary[c.name], null, 2)}\n\`\`\`\n\n`;
   }
+  const what = [...labels].sort().map(l => l.replace('-', ' ')).join(', ');
+  const title = `TRR ${what} changed: ${changes.map(c => c.name).join(', ')} (${report.time.slice(0, 10)})`;
   fs.writeFileSync(changePath, md);
-  console.log(md);
+  fs.writeFileSync(changeMetaPath, JSON.stringify({ title, labels: [...labels].sort() }) + '\n');
+  console.log(title + '\n\n' + md);
 } else {
   console.log('No confirmed changes.');
 }

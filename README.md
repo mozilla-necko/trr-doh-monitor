@@ -22,7 +22,10 @@ Each run, per provider (about 20s in total):
 
 The result is reduced to a coarse signature (for example reconnects
 none/some/all). A change is reported only once the new signature has been seen
-2 runs in a row, to ignore one-off network blips.
+2 runs in a row, to ignore one-off network blips. Issues are titled and
+labelled by what changed (`failures`, `idle-timeout`, `reconnects`,
+`protocol`, ...), so for example all failure issues can be listed with the
+`failures` label.
 
 Every 6 hours, a second workflow measures how long each server (all but
 Wikimedia) keeps an idle

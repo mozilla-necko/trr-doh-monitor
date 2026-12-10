@@ -36,7 +36,7 @@ jobs:
         run: node probe.js > report.json
 
       - name: Compare with previous runs
-        run: node compare.js report.json state/state.json state/history.jsonl change.md
+        run: node compare.js report.json state/state.json state/history.jsonl change.md change.json
 
       - name: Update status page
         env:
@@ -58,7 +58,13 @@ jobs:
         if: hashFiles('change.md') != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh issue create --title "TRR provider behavior changed $(date -u +%F)" --body-file change.md
+        run: |
+          labels=()
+          for l in $(jq -r '.labels[]' change.json); do
+            gh label create "$l" --force > /dev/null
+            labels+=(--label "$l")
+          done
+          gh issue create --title "$(jq -r .title change.json)" --body-file change.md "${labels[@]}"
 
       - name: Post to Slack on change
         if: hashFiles('change.md') != ''
@@ -66,7 +72,7 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
           [ -n "$SLACK_WEBHOOK_URL" ] || exit 0
-          jq -n --rawfile t change.md '{text: ("TRR provider behavior changed\n" + $t)}' \
+          jq -n --rawfile t change.md --slurpfile m change.json '{text: ($m[0].title + "\n" + $t)}' \
             | curl -sf -X POST -H 'Content-Type: application/json' --data @- "$SLACK_WEBHOOK_URL"
 
       - uses: actions/upload-artifact@v7

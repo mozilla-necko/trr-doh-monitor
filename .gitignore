@@ -1,5 +1,6 @@
 report.json
 change.md
+change.json
 venv/
 __pycache__/
 issues.json
