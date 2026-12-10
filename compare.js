@@ -21,6 +21,14 @@ function flatten(o, prefix = '', out = {}) {
   return out;
 }
 
+// Fields of `from` whose value differs in `to`. Fields only in `to` come from
+// newly added checks and don't count as changes.
+function changedFields(from, to) {
+  const a = flatten(from);
+  const b = flatten(to);
+  return Object.keys(a).filter(k => JSON.stringify(a[k]) != JSON.stringify(b[k]));
+}
+
 // The issue label for a changed signature field.
 function category(field) {
   if (/failures/i.test(field)) return 'failures';
@@ -42,7 +50,9 @@ for (const [name, { signature }] of Object.entries(report.providers)) {
     state[name] = { current: signature, since: report.time, pending: null };
     continue;
   }
-  if (same(signature, p.current)) {
+  if (!changedFields(p.current, signature).length) {
+    // Same, or only fields for checks added since were new: adopt silently.
+    p.current = signature;
     p.pending = null;
     continue;
   }
@@ -75,10 +85,9 @@ if (changes.length) {
     md += '| field | check | before | now |\n|---|---|---|---|\n';
     const from = flatten(c.from);
     const to = flatten(c.to);
-    for (const k of Object.keys({ ...from, ...to })) {
+    for (const k of changedFields(c.from, c.to)) {
       const a = JSON.stringify(from[k]);
       const b = JSON.stringify(to[k]);
-      if (a == b) continue;
       labels.add(category(k));
       md += `| ${k} | ${category(k)} | \`${a}\` | \`${b}\` |\n`;
     }
