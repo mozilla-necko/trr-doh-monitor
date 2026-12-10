@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRR DoH monitor</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9;
+    --surface-1: #ffffff;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --border: rgba(11, 11, 11, 0.10);
+    --hover: rgba(11, 11, 11, 0.05);
+    --link: #1b64be;
+    --series-1: #257de0;
+    --series-2: #f47230;
+    --series-3: #00b894;
+    --series-4: #f2a600;
+    --series-5: #ee7fac;
+    --series-6: #008a17;
+    --series-7: #6a4ce2;
+    --series-8: #ec4647;
+    --good: #0aac23;
+    --warning: #fbb315;
+    --critical: #dc3c3d;
+    --cell-ok: #e7e7e7;
+    --on-warning: #0b0b0b;
+    --on-critical: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0b0b0b;
+      --surface-1: #191919;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --grid: #303030;
+      --axis: #474747;
+      --border: rgba(255, 255, 255, 0.10);
+      --hover: rgba(255, 255, 255, 0.06);
+      --link: #6aabf1;
+      --series-1: #338ced;
+      --series-2: #e76624;
+      --series-3: #00a888;
+      --series-4: #d28e05;
+      --series-5: #e24d8b;
+      --series-6: #0aac23;
+      --series-7: #9887ef;
+      --series-8: #eb6263;
+      --cell-ok: #303030;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--text-primary);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }
+  a { color: var(--link); }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 0 0 4px; }
+  p { margin: 4px 0; }
+  .secondary, .note { color: var(--text-secondary); }
+  .note { font-size: 13px; margin-bottom: 12px; }
+
+  header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; margin-bottom: 16px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--surface-1); }
+  .segmented button { border: 0; background: none; color: inherit; font: inherit; padding: 4px 12px; cursor: pointer; }
+  .segmented button + button { border-left: 1px solid var(--border); }
+  .segmented button[aria-pressed="true"] { font-weight: 600; background: var(--hover); }
+  select { font: inherit; color: inherit; background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px; }
+
+  section.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  .card-head { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: baseline; }
+
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { font-weight: 600; color: var(--text-secondary); font-size: 12px; }
+  thead th { vertical-align: bottom; }
+  tbody th { white-space: nowrap; }
+  .since { white-space: nowrap; }
+  .since .pending { white-space: normal; min-width: 11rem; }
+  td.num, th.num { text-align: right; }
+  .provider { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+  .provider .key { width: 10px; height: 3px; border-radius: 2px; }
+
+  .badge { display: inline-block; white-space: nowrap; }
+  .badge .icon { display: inline-block; font-weight: 700; width: 1em; margin-right: 4px; text-align: center; }
+  .lv-good .icon { color: var(--good); }
+  .lv-warn .icon { color: var(--warning); }
+  .lv-bad .icon { color: var(--critical); }
+  .lv-na .icon { color: var(--text-secondary); }
+  .detail { display: block; color: var(--text-secondary); font-size: 12px; white-space: normal; max-width: 14rem; }
+  .pending { display: block; font-size: 12px; font-weight: 600; }
+
+  figure.chart { margin: 8px 0 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-bottom: 6px; }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--text-secondary); font: inherit; font-size: 13px; padding: 2px 8px; cursor: pointer; }
+  .legend-item:hover { background: var(--hover); }
+  .legend-item[aria-pressed="false"] { opacity: 0.45; text-decoration: line-through; }
+  .key { display: inline-block; width: 14px; height: 2px; border-radius: 1px; }
+  .plot { position: relative; }
+  .plot svg { display: block; overflow: visible; }
+  .plot .grid { stroke: var(--grid); stroke-width: 1; }
+  .plot .axis { stroke: var(--axis); stroke-width: 1; }
+  .plot .tick { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .plot .ref { stroke: var(--text-secondary); stroke-width: 1; stroke-dasharray: 4 4; }
+  .plot .ref-label { fill: var(--text-secondary); font-size: 11px; }
+  .plot .series { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .plot .cross { stroke: var(--axis); stroke-width: 1; }
+  .plot .overlay { fill: transparent; cursor: crosshair; outline: none; }
+  .plot .overlay:focus-visible { stroke: var(--link); stroke-width: 1; }
+  .empty { color: var(--text-secondary); padding: 24px 0; }
+
+  .tooltip { position: absolute; top: 0; z-index: 2; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); padding: 6px 10px; font-size: 12px; min-width: 140px; max-width: 320px; }
+  .tooltip .when { color: var(--text-secondary); margin-bottom: 4px; }
+  .tooltip .row { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .tooltip .row strong { font-variant-numeric: tabular-nums; min-width: 3.5em; }
+  .tooltip .row span:last-child { color: var(--text-secondary); }
+  .tooltip .wrap { white-space: normal; color: var(--text-secondary); }
+
+  details.table-view { margin-top: 8px; }
+  details.table-view summary, details.run summary, details.raw summary { cursor: pointer; color: var(--text-secondary); }
+  details.table-view .table-wrap { max-height: 320px; overflow: auto; margin-top: 6px; }
+
+  .matrix { display: grid; gap: 2px; align-items: stretch; margin-top: 8px; position: relative; }
+  .matrix .row-label { font-size: 13px; padding-right: 8px; align-self: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .matrix .cell { min-height: 22px; border-radius: 2px; background: var(--cell-ok); font-size: 11px; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+  .matrix .cell:hover { outline: 2px solid var(--text-secondary); outline-offset: -1px; }
+  .matrix .cell.lv-warn { background: var(--warning); color: var(--on-warning); }
+  .matrix .cell.lv-bad { background: var(--critical); color: var(--on-critical); }
+  .matrix .cell.lv-none { background: none; border: 1px dashed var(--grid); }
+  .matrix .axis-label { font-size: 11px; color: var(--text-secondary); }
+  .matrix-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--text-secondary); margin-top: 8px; }
+  .matrix-legend .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -2px; margin-right: 4px; background: var(--cell-ok); }
+  .matrix-legend .swatch.lv-warn { background: var(--warning); }
+  .matrix-legend .swatch.lv-bad { background: var(--critical); }
+  .matrix-legend .swatch.lv-none { background: none; border: 1px dashed var(--axis); }
+
+  .runs { list-style: none; margin: 8px 0 0; padding: 0; }
+  details.run { border-bottom: 1px solid var(--grid); padding: 6px 0; }
+  details.run summary { display: grid; grid-template-columns: 11rem 8rem 1fr; gap: 12px; color: var(--text-primary); }
+  details.run summary .secondary { font-size: 13px; }
+  details.run[open] summary { margin-bottom: 8px; }
+  details.raw pre { max-height: 360px; overflow: auto; background: var(--page); border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 12px; }
+  button.more { margin-top: 8px; font: inherit; color: var(--link); background: none; border: 0; cursor: pointer; padding: 0; }
+
+  .error { border-left: 3px solid var(--critical); padding: 8px 12px; background: var(--surface-1); }
+  ul.issues { margin: 8px 0 0; padding-left: 20px; }
+  .label { display: inline-block; font-size: 11px; border: 1px solid var(--border); border-radius: 10px; padding: 0 6px; margin-left: 4px; color: var(--text-secondary); }
+
+  @media (max-width: 640px) {
+    details.run summary { grid-template-columns: 1fr; gap: 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>TRR DoH monitor</h1>
+      <p class="secondary" id="updated">Loading…</p>
+    </div>
+    <div class="controls">
+      <span class="secondary">Show</span>
+      <div class="segmented" id="range" role="group" aria-label="Time range"></div>
+    </div>
+  </header>
+  <div id="app"></div>
+</main>
+<script src="viewer.js"></script>
+</body>
+</html>

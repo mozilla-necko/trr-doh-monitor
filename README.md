@@ -1,6 +1,12 @@
 # TRR DoH monitor
 
-**[Current status](STATUS.md)**
+**[Current status](STATUS.md)**, or the viewer (`index.html`): current state,
+TRR policy checks, charts of response times, failures and idle lifetimes over
+time, and every run with its raw result. It loads `state/` from wherever it's
+served: enable GitHub Pages for the `main` branch (root), or run
+`python3 -m http.server` in the repository and open http://localhost:8000/.
+Add `#24h`, `#7d`, `#30d` or `#all` to the URL to pick the time range.
+`STATUS.md` is still updated for now, but the viewer is meant to replace it.
 
 Probes Firefox's TRR partner DoH servers (Cloudflare, NextDNS, CIRA, Wikimedia,
 Quad9, and the ISP steering partners Comcast and Shaw) every 2 hours from
