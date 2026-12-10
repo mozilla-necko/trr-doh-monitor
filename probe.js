@@ -757,7 +757,7 @@ async function main() {
     runner,
     settings: lifetimeMode
       ? { MAX_IDLE_SECONDS }
-      : { QUERIES, CONCURRENCY, DELAY_MS, IDLE_SECONDS },
+      : { QUERIES, GET_QUERIES, CONCURRENCY, DELAY_MS, IDLE_SECONDS, PADDING },
     providers: Object.fromEntries(names.map((n, i) => [n, results[i]])),
   };
   console.log(JSON.stringify(report, null, 2));
