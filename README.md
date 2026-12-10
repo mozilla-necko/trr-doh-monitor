@@ -37,6 +37,8 @@ labelled `policy` in issues:
 - No client subnet (ECS) sent to unencrypted authoritative servers (privacy
   5): `o-o.myaddr.l.google.com` TXT lists the ECS Google's authoritative
   servers received.
+- Accurate NXDOMAIN (blocking & modification 3): a random name under
+  mozilla.org and under `.invalid` must get NXDOMAIN with no answer.
 
 The result is reduced to a coarse signature (for example reconnects
 none/some/all). A change is reported only once the new signature has been seen

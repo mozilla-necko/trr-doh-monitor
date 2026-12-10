@@ -417,6 +417,27 @@ async function clientSubnet(url) {
   return { result: 'sent', prefix: ecs.split('/')[1] || null };
 }
 
+// TRR policy, blocking & modification requirement 3: a name that doesn't
+// exist must get an accurate NXDOMAIN, not an answer pointing elsewhere.
+// Asks for a random name in a zone without a wildcard (mozilla.org) and in
+// a TLD that doesn't exist (.invalid). The result is "nxdomain" when both
+// are, otherwise what the first wrong answer was.
+async function nxdomain(url) {
+  const label = `trr-monitor-${Math.random().toString(36).slice(2, 12)}`;
+  const names = [`${label}.mozilla.org`, `${label}.invalid`];
+  const results = await Promise.all(names.map(n => lookup(url, n, TYPES.A)));
+  const kinds = results.map(r => {
+    if (!r.ok) return 'failed';
+    if (r.rcode == 3 && !r.answers.length) return 'nxdomain';
+    if (r.answers.some(a => a.type == TYPES.A)) return 'address';
+    return `rcode-${r.rcode}`;
+  });
+  return {
+    result: kinds.find(k => k != 'nxdomain') || 'nxdomain',
+    names: Object.fromEntries(names.map((n, i) => [n.slice(label.length + 1), kinds[i]])),
+  };
+}
+
 function bucket(n, total) {
   if (n == 0) return 'none';
   return n >= total ? 'all' : 'some';
@@ -427,12 +448,13 @@ async function probe(name) {
   const idleDone = idle(url);
   const s = await series(url);
   const h3Advertised = /\bh3=/.test(s.altSvc);
-  const [i, q, g, qmin, ecs] = await Promise.all([
+  const [i, q, g, qmin, ecs, nx] = await Promise.all([
     idleDone,
     h3Advertised && CURL_H3 ? h3(url) : null,
     series(url, 'GET', GET_QUERIES),
     qnameMinimisation(url),
     clientSubnet(url),
+    nxdomain(url),
   ]);
   return {
     raw: {
@@ -440,7 +462,7 @@ async function probe(name) {
       get: g,
       idle: i,
       h3: q,
-      policy: { qnameMinimisation: qmin, clientSubnet: ecs },
+      policy: { qnameMinimisation: qmin, clientSubnet: ecs, nxdomain: nx },
     },
     signature: {
       h2Alpn: s.alpn,
@@ -452,6 +474,7 @@ async function probe(name) {
       policy: {
         qnameMinimisation: qmin.result,
         clientSubnet: ecs.result,
+        nxdomain: nx.result,
       },
       reconnects: bucket(s.connections - 1, QUERIES),
       closeKinds: [...new Set(s.ends)].sort(),
