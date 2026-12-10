@@ -404,6 +404,19 @@ async function qnameMinimisation(url) {
   return { result: text.some(t => t.startsWith('HOORAY')) ? 'yes' : 'no', text };
 }
 
+// TRR policy, privacy requirement 5: the resolver must not send the client
+// subnet (ECS, RFC 7871) to authoritative servers over unencrypted
+// connections. Google's authoritative servers, which resolvers reach over
+// plain DNS, answer this TXT query with the resolver's address and, if it
+// sent one, "edns0-client-subnet <subnet>". Only the prefix length is kept.
+async function clientSubnet(url) {
+  const r = await lookup(url, 'o-o.myaddr.l.google.com', TYPES.TXT);
+  if (!r.ok) return { result: 'failed', failure: r.kind };
+  const ecs = txt(r.answers).find(t => t.startsWith('edns0-client-subnet'));
+  if (!ecs) return { result: 'none' };
+  return { result: 'sent', prefix: ecs.split('/')[1] || null };
+}
+
 function bucket(n, total) {
   if (n == 0) return 'none';
   return n >= total ? 'all' : 'some';
@@ -414,14 +427,21 @@ async function probe(name) {
   const idleDone = idle(url);
   const s = await series(url);
   const h3Advertised = /\bh3=/.test(s.altSvc);
-  const [i, q, g, qmin] = await Promise.all([
+  const [i, q, g, qmin, ecs] = await Promise.all([
     idleDone,
     h3Advertised && CURL_H3 ? h3(url) : null,
     series(url, 'GET', GET_QUERIES),
     qnameMinimisation(url),
+    clientSubnet(url),
   ]);
   return {
-    raw: { series: s, get: g, idle: i, h3: q, policy: { qnameMinimisation: qmin } },
+    raw: {
+      series: s,
+      get: g,
+      idle: i,
+      h3: q,
+      policy: { qnameMinimisation: qmin, clientSubnet: ecs },
+    },
     signature: {
       h2Alpn: s.alpn,
       h3Advertised,
@@ -431,6 +451,7 @@ async function probe(name) {
       padding: Object.keys(s.padding).sort(),
       policy: {
         qnameMinimisation: qmin.result,
+        clientSubnet: ecs.result,
       },
       reconnects: bucket(s.connections - 1, QUERIES),
       closeKinds: [...new Set(s.ends)].sort(),

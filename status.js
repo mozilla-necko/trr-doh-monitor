@@ -108,6 +108,7 @@ for (const [name, p] of Object.entries(probe)) {
 // column title, and the value that passes.
 const POLICY_CHECKS = [
   { key: 'qnameMinimisation', title: 'QNAME minimisation (P6)', pass: 'yes' },
+  { key: 'clientSubnet', title: 'ECS to unencrypted authoritative (P5)', pass: 'none' },
 ];
 out += `\n## TRR policy checks\n\n`;
 out += `Technical requirements of the [TRR policy](https://wiki.mozilla.org/Security/DOH-resolver-policy) `;
