@@ -42,6 +42,9 @@ labelled `policy` in issues:
 - Dual stack (performance 1): the resolver's host must have both A and AAAA
   records. A TLS connection to each is also tried and recorded, but GitHub's
   runners have no IPv6, so IPv6 reachability isn't alerted on.
+- Privacy notice online (transparency 1): the provider's privacy notice
+  (from the policy's partner list) still loads. Sites that refuse automated
+  clients (CIRA and Shaw answer 403) show as unverifiable.
 - Performance comparable to DNS53 (performance 2): the median DoH response
   time against 20 plain DNS queries to the provider's own DNS53 address
   (Cloudflare, NextDNS, CIRA, Quad9; the others have none open to the

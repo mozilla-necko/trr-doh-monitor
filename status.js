@@ -111,10 +111,11 @@ const POLICY_CHECKS = [
   { key: 'clientSubnet', title: 'ECS to unencrypted authoritative (P5)', pass: 'none' },
   { key: 'nxdomain', title: 'accurate NXDOMAIN (B3)', pass: 'nxdomain' },
   { key: 'dualStack', title: 'IPv4 + IPv6 addresses (F1)', pass: 'dual-stack' },
+  { key: 'privacyNotice', title: 'privacy notice online (T1)', pass: 'ok' },
 ];
 out += `\n## TRR policy checks\n\n`;
 out += `Technical requirements of the [TRR policy](https://wiki.mozilla.org/Security/DOH-resolver-policy) `;
-out += `that can be checked from outside; P = privacy requirement, F = performance, B = blocking & modification.\n\n`;
+out += `that can be checked from outside; P = privacy requirement, F = performance, T = transparency, B = blocking & modification.\n\n`;
 out += `DoH vs DNS53 (F2, shown but not alerted on): median DoH response time against plain DNS to the provider's own DNS53 address in the latest run; ✅ when DoH is within 2× + 10ms.\n\n`;
 out += `| provider | ${POLICY_CHECKS.map(c => c.title).join(' | ')} | DoH vs DNS53 (F2) |\n`;
 out += `|---|${POLICY_CHECKS.map(() => '---').join('|')}|---|\n`;
@@ -132,7 +133,8 @@ for (const [name, p] of Object.entries(probe)) {
   const cell = c => {
     const v = policy[c.key];
     if (v === undefined) return '—';
-    return `${v === c.pass ? '✅' : v == 'failed' ? '⚠️' : '❌'} ${v}`;
+    const unknown = ['failed', 'unverifiable', 'unknown'].includes(v);
+    return `${v === c.pass ? '✅' : unknown ? '⚠️' : '❌'} ${v}`;
   };
   const perf = performance(last && last.providers[name]);
   out += `| ${name} | ${POLICY_CHECKS.map(cell).join(' | ')} | ${perf} |\n`;

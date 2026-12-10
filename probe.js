@@ -45,6 +45,19 @@ const DNS53 = {
 };
 const DNS53_QUERIES = 20;
 
+// Each provider's privacy notice for the resolver, from the TRR policy's
+// partner list where it has one.
+const PRIVACY_NOTICES = {
+  cloudflare: 'https://developers.cloudflare.com/1.1.1.1/privacy/firefox/',
+  nextdns: 'https://nextdns.io/privacy',
+  cira: 'https://www.cira.ca/cybersecurity-services/canadian-shield/privacy',
+  // Not on the policy page: the service's page on Meta, which has its privacy terms.
+  wikimedia: 'https://meta.wikimedia.org/wiki/Wikimedia_DNS',
+  quad9: 'https://quad9.net/privacy/policy/',
+  comcast: 'https://www.xfinity.com/privacy/policy/dns',
+  shaw: 'https://www.shaw.ca/dns-statement',
+};
+
 const QUERIES = parseInt(process.env.QUERIES || '200', 10);
 const GET_QUERIES = parseInt(process.env.GET_QUERIES || '50', 10);
 const PADDING = parseInt(process.env.PADDING || '128', 10);
@@ -527,6 +540,25 @@ async function dns53Comparison(name, dohTiming) {
   };
 }
 
+// TRR policy, transparency requirement 1: there must be a public privacy
+// notice for the resolver. Checks that the provider's notice still loads:
+// ok, http-<status>, unverifiable (the site refuses automated clients with
+// 401, 403 or 429) or unreachable. Its content can't be checked this way.
+async function privacyNotice(name) {
+  const url = PRIVACY_NOTICES[name];
+  if (!url) return { result: 'unknown' };
+  try {
+    const r = await fetch(url, {
+      headers: { 'user-agent': 'trr-doh-monitor' },
+      signal: AbortSignal.timeout(15000),
+    });
+    const result = r.ok ? 'ok' : [401, 403, 429].includes(r.status) ? 'unverifiable' : `http-${r.status}`;
+    return { result, status: r.status, url: r.url };
+  } catch (e) {
+    return { result: 'unreachable', error: (e.cause && e.cause.code) || e.name };
+  }
+}
+
 function bucket(n, total) {
   if (n == 0) return 'none';
   return n >= total ? 'all' : 'some';
@@ -537,7 +569,7 @@ async function probe(name) {
   const idleDone = idle(url);
   const s = await series(url);
   const h3Advertised = /\bh3=/.test(s.altSvc);
-  const [i, q, g, qmin, ecs, nx, stack, perf] = await Promise.all([
+  const [i, q, g, qmin, ecs, nx, stack, perf, notice] = await Promise.all([
     idleDone,
     h3Advertised && CURL_H3 ? h3(url) : null,
     series(url, 'GET', GET_QUERIES),
@@ -546,6 +578,7 @@ async function probe(name) {
     nxdomain(url),
     dualStack(url),
     dns53Comparison(name, s.timing),
+    privacyNotice(name),
   ]);
   return {
     raw: {
@@ -561,6 +594,7 @@ async function probe(name) {
         nxdomain: nx,
         dualStack: stack,
         performance: perf,
+        privacyNotice: notice,
       },
     },
     signature: {
@@ -575,6 +609,7 @@ async function probe(name) {
         clientSubnet: ecs.result,
         nxdomain: nx.result,
         dualStack: stack.result,
+        privacyNotice: notice.result,
       },
       reconnects: bucket(s.connections - 1, QUERIES),
       closeKinds: [...new Set(s.ends)].sort(),
