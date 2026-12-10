@@ -1,6 +1,6 @@
 # TRR DoH monitor status
 
-Updated 2026-12-10 13:20 UTC. Last request probe: 2026-12-10 13:07 UTC. Last idle lifetime run: 2026-12-10 13:17 UTC.
+Updated 2026-12-10 14:28 UTC. Last request probe: 2026-12-10 14:28 UTC. Last idle lifetime run: 2026-12-10 13:17 UTC.
 
 ✅ as expected, ⚠️ some queries affected, ❌ all queries affected or check failed. Values are from the latest run; "since" is when the confirmed state began.
 
@@ -20,11 +20,11 @@ Response time per query in the latest run: `█` up to the median, `▒` up to t
 
 | provider | h2 response | h3 response | h2 trend, 7 days | connect h2 / h3 |
 |---|---|---|---|---|
-| cloudflare | `███████▒░░░░░░░░░░░░` 8 / 9 ms | `███████▒░░░░░░░░░░░░` 8 / 9 ms | — | 62 + 40 ms / 7 ms |
-| nextdns | `██████░░░░░░░░░░░░░░` 7 / 7 ms | — | — | 36 + 21 ms / — |
-| cira | `████████████████████` 24 / 24 ms | — | — | 40 + 25 ms / — |
-| wikimedia | `█████░░░░░░░░░░░░░░░` 6 / 6 ms | — | — | 6 + 9 ms / — |
-| quad9 | `████▒░░░░░░░░░░░░░░░` 5 / 6 ms | `████▒░░░░░░░░░░░░░░░` 5 / 6 ms | — | 6 + 8 ms / 29 ms |
+| cloudflare | `██████████▒▒▒▒▒▒▒░░░` 10 / 18 ms | `██████████▒▒▒▒▒▒░░░░` 10 / 17 ms | `▁█` 8–10 ms | 16 + 34 ms / 8 ms |
+| nextdns | `██████████████░░░░░░` 15 / 15 ms | — | `▁█` 7–15 ms | 19 + 38 ms / — |
+| cira | `████████████████████` 21 / 21 ms | — | `█▁` 21–24 ms | 28 + 23 ms / — |
+| wikimedia | `████████████████░░░░` 17 / 17 ms | — | `▁█` 6–17 ms | 20 + 19 ms / — |
+| quad9 | `██████████▒░░░░░░░░░` 11 / 12 ms | `███████████░░░░░░░░░` 12 / 12 ms | `▁█` 5–11 ms | 12 + 15 ms / 36 ms |
 
 ## Idle lifetime
 
