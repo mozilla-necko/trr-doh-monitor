@@ -126,34 +126,7 @@
       }
     },
     "since": "2026-11-15T15:19:51.088Z",
-    "pending": {
-      "signature": {
-        "h2Alpn": "h2",
-        "h3Advertised": true,
-        "failures": "none",
-        "getFailures": "none",
-        "padding": [
-          "none"
-        ],
-        "policy": {
-          "qnameMinimisation": "yes",
-          "clientSubnet": "none",
-          "nxdomain": "failed",
-          "dualStack": "dual-stack",
-          "privacyNotice": "ok"
-        },
-        "reconnects": "none",
-        "closeKinds": [],
-        "idleSurvived": true,
-        "h3": {
-          "failures": "some",
-          "reconnects": "none",
-          "idleSurvived": true
-        }
-      },
-      "runs": 1,
-      "first": "2026-12-11T06:39:42.735Z"
-    }
+    "pending": null
   },
   "comcast": {
     "current": {
