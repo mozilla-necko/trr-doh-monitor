@@ -1,6 +1,6 @@
 # TRR DoH monitor status
 
-Updated 2026-12-12 10:24 UTC. Last request probe: 2026-12-12 10:24 UTC from centralus (US, Cloudflare MSP). Last idle lifetime run: 2026-12-12 07:03 UTC from WestUS3 (US, Cloudflare LAX).
+Updated 2026-12-12 12:31 UTC. Last request probe: 2026-12-12 12:31 UTC from eastus (US, Cloudflare IAD). Last idle lifetime run: 2026-12-12 07:03 UTC from WestUS3 (US, Cloudflare LAX).
 
 ✅ as expected, ⚠️ some queries affected, ❌ all queries affected or check failed. Values are from the latest run; "since" is when the confirmed state began.
 
@@ -15,7 +15,7 @@ Padding: how responses to queries padded to 128 bytes (as Firefox sends them) ar
 | cira | ✅ 0 | ✅ 0 | ✅ 0 | ✅ | ❌ none | no | — | — | — | 2026-11-16 15:56 UTC |
 | wikimedia | ✅ 0 | ✅ 0 | ✅ 0 | ✅ | ⚠️ block-468, other | no | — | — | — | 2026-11-15 15:19 UTC |
 | quad9 | ✅ 0 | ✅ 0 | ✅ 0 | ✅ | ❌ none | advertised | ✅ 0 | ✅ 0 | ✅ | 2026-11-15 15:19 UTC |
-| comcast | ✅ 0 | ✅ 0 | ⚠️ 2 | ✅ | ❌ none | no | — | — | — | 2026-12-10 16:26 UTC |
+| comcast | ✅ 0 | ✅ 0 | ⚠️ 5 | ✅ | ❌ none | no | — | — | — | 2026-12-10 16:26 UTC |
 | shaw | ❌ 200 (connect-error-ECONNRESET ×200) | ❌ 50 (connect-error-ECONNRESET ×50) | ❌ 200 | ❌ | — | no | — | — | — | 2026-12-10 16:26 UTC |
 
 ## TRR policy checks
@@ -26,11 +26,11 @@ DoH vs DNS53 (F2, shown but not alerted on): median DoH response time against pl
 
 | provider | QNAME minimisation (P6) | ECS to unencrypted authoritative (P5) | accurate NXDOMAIN (B3) | IPv4 + IPv6 addresses (F1) | privacy notice online (T1) | DoH vs DNS53 (F2) |
 |---|---|---|---|---|---|---|
-| cloudflare | ✅ yes | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | ✅ 8 / 11 ms |
-| nextdns | ✅ yes | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | ✅ 15 / 31 ms |
-| cira | ✅ yes | ✅ none | ✅ nxdomain | ✅ dual-stack | ⚠️ unverifiable | ✅ 25 / 28 ms |
+| cloudflare | ✅ yes | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | ✅ 3 / 7 ms |
+| nextdns | ✅ yes | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | ✅ 2 / 4 ms |
+| cira | ✅ yes | ✅ none | ✅ nxdomain | ✅ dual-stack | ⚠️ unverifiable | ✅ 21 / 22 ms |
 | wikimedia | ✅ yes | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | no DNS53 service to compare |
-| quad9 | ✅ yes | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | ✅ 12 / 12 ms |
+| quad9 | ✅ yes | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | ✅ 1 / 6 ms |
 | comcast | ❌ no | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | no DNS53 service to compare |
 | shaw | ⚠️ failed | ⚠️ failed | ⚠️ failed | ✅ dual-stack | ✅ ok | no DNS53 service to compare |
 
@@ -40,12 +40,12 @@ Response time per query in the latest run: `█` up to the median, `▒` up to t
 
 | provider | h2 response | h3 response | h2 trend, 7 days | connect h2 / h3 |
 |---|---|---|---|---|
-| cloudflare | `██████░░░░░░░░░░░░░░` 8 / 8 ms | `██████░░░░░░░░░░░░░░` 7 / 8 ms | `▃▄▃█▂▃▄▃▄█▄▁▃▂▃▁▄▃` 3–20 ms | 7 + 9 ms / 27 ms |
-| nextdns | `████████████▒░░░░░░░` 15 / 16 ms | — | `▂▃▂▆█▄▅▂▆▂▆█▃▁▂▁▅▃` 2–43 ms | 17 + 33 ms / — |
-| cira | `████████████████████` 25 / 25 ms | — | `▄▃▄▆▂▄█▄█▆█▁▃▃▄▃█▄` 14–37 ms | 25 + 28 ms / — |
-| wikimedia | `██████████████░░░░░░` 17 / 18 ms | — | `▃▇▃▇▆▆▇▃▇█▇▆▆▁▃▂▇▇` 1–21 ms | 19 + 22 ms / — |
-| quad9 | `██████████░░░░░░░░░░` 12 / 12 ms | `████████████░░░░░░░░` 15 / 15 ms | `▃▆▃▂▁█▄▃▄▂▅▁▅▁▃▁▄▆` 1–16 ms | 14 + 16 ms / 42 ms |
-| comcast | `███████████████████░` 24 / 24 ms | — | `▄▄▁▄█▃█▄█▁▂▃▃▃█▄` 2–59 ms | 12 + 11 ms / — |
+| cloudflare | `███▒▒░░░░░░░░░░░░░░░` 3 / 5 ms | `███░░░░░░░░░░░░░░░░░` 3 / 3 ms | `▃▄▃█▂▃▄▃▄█▄▁▃▂▃▁▄▃▁` 3–20 ms | 7 + 12 ms / 17 ms |
+| nextdns | `██░░░░░░░░░░░░░░░░░░` 2 / 2 ms | — | `▂▃▂▆█▄▅▂▆▂▆█▃▁▂▁▅▃▁` 2–43 ms | 3 + 6 ms / — |
+| cira | `████████████████████` 21 / 21 ms | — | `▄▃▄▆▂▄█▄█▆█▁▃▃▄▃█▄▃` 14–37 ms | 22 + 24 ms / — |
+| wikimedia | `█░░░░░░░░░░░░░░░░░░░` 1 / 1 ms | — | `▃▇▃▇▆▆▇▃▇█▇▆▆▁▃▂▇▇▁` 1–21 ms | 3 + 7 ms / — |
+| quad9 | `█▒░░░░░░░░░░░░░░░░░░` 1 / 2 ms | `█░░░░░░░░░░░░░░░░░░░` 1 / 1 ms | `▃▆▃▂▁█▄▃▄▂▅▁▅▁▃▁▄▆▁` 1–16 ms | 7 + 4 ms / 26 ms |
+| comcast | `█████████████████░░░` 18 / 18 ms | — | `▄▄▁▄█▃█▄█▁▂▃▃▃█▄▃` 2–59 ms | 22 + 20 ms / — |
 | shaw | — | — | — | — / — |
 
 ## Idle lifetime
