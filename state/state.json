@@ -152,7 +152,32 @@
       "h3": null
     },
     "since": "2026-12-10T16:26:57.996Z",
-    "pending": null
+    "pending": {
+      "signature": {
+        "h2Alpn": "h2",
+        "h3Advertised": false,
+        "failures": "none",
+        "getFailures": "none",
+        "padding": [
+          "none"
+        ],
+        "policy": {
+          "qnameMinimisation": "no",
+          "clientSubnet": "none",
+          "nxdomain": "nxdomain",
+          "dualStack": "dual-stack",
+          "privacyNotice": "unverifiable"
+        },
+        "reconnects": "some",
+        "closeKinds": [
+          "close"
+        ],
+        "idleSurvived": true,
+        "h3": null
+      },
+      "runs": 1,
+      "first": "2026-12-13T10:25:06.576Z"
+    }
   },
   "shaw": {
     "current": {
