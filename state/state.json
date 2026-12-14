@@ -166,17 +166,15 @@
           "clientSubnet": "none",
           "nxdomain": "nxdomain",
           "dualStack": "dual-stack",
-          "privacyNotice": "unverifiable"
+          "privacyNotice": "ok"
         },
-        "reconnects": "some",
-        "closeKinds": [
-          "close"
-        ],
+        "reconnects": "none",
+        "closeKinds": [],
         "idleSurvived": true,
         "h3": null
       },
       "runs": 1,
-      "first": "2026-12-14T00:53:00.539Z"
+      "first": "2026-12-14T06:50:34.207Z"
     }
   },
   "shaw": {
