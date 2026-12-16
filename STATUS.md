@@ -1,6 +1,6 @@
 # TRR DoH monitor status
 
-Updated 2026-12-16 16:24 UTC. Last request probe: 2026-12-16 16:24 UTC from WestUS3 (US, Cloudflare LAX). Last idle lifetime run: 2026-12-16 12:58 UTC from westus2 (US, Cloudflare SEA).
+Updated 2026-12-16 19:01 UTC. Last request probe: 2026-12-16 16:24 UTC from WestUS3 (US, Cloudflare LAX). Last idle lifetime run: 2026-12-16 18:58 UTC from westcentralus (US, Cloudflare DFW).
 
 ✅ as expected, ⚠️ some queries affected, ❌ all queries affected or check failed. Values are from the latest run; "since" is when the confirmed state began.
 
@@ -58,7 +58,7 @@ The TRR policy (performance requirement 3) requires idle connections to stay ope
 | nextdns | ✅ 180s, GOAWAY (0) | — | 2026-11-15 15:42 UTC |
 | cira | ✅ 400s, closed | — | 2026-11-15 23:18 UTC |
 | quad9 | ✅ 180s, closed | ✅ 180s, QUIC idle timeout | 2026-11-15 15:42 UTC |
-| comcast | ✅ 400s, closed | — | 2026-12-10 18:59 UTC |
+| comcast | ✅ 401s, closed | — | 2026-12-10 18:59 UTC |
 
 ## Last 7 days
 
@@ -66,6 +66,7 @@ Idle lifetime by run (h2 / h3, seconds):
 
 | run | cloudflare | nextdns | cira | quad9 | comcast |
 |---|---|---|---|---|---|
+| 2026-12-16 18:58 UTC | 400 / 180 | 180 / — | 400 / — | 180 / 180 | 401 / — |
 | 2026-12-16 12:58 UTC | 400 / 180 | 180 / — | 400 / — | 180 / 180 | 400 / — |
 | 2026-12-16 06:57 UTC | 400 / 180 | 180 / — | 401 / — | 180 / 180 | 400 / — |
 | 2026-12-16 01:01 UTC | 400 / 180 | 180 / — | 400 / — | 180 / 180 | 400 / — |
@@ -77,7 +78,6 @@ Idle lifetime by run (h2 / h3, seconds):
 | 2026-12-14 13:02 UTC | 400 / 180 | 180 / — | 400 / — | 180 / 180 | 400 / — |
 | 2026-12-14 07:17 UTC | 400 / 180 | 180 / — | 401 / — | 181 / 180 | 400 / — |
 | 2026-12-14 01:14 UTC | 400 / 180 | 180 / — | 401 / — | 180 / 180 | 401 / — |
-| 2026-12-13 18:59 UTC | 400 / 180 | 180 / — | 401 / — | 181 / 180 | 401 / — |
 
 ## Recent changes
 
