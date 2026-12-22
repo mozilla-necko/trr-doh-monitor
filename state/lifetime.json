@@ -13,22 +13,7 @@
       }
     },
     "since": "2026-11-15T23:18:16.023Z",
-    "pending": {
-      "signature": {
-        "h2": {
-          "lifetime": "240-420s",
-          "end": "error-ECONNRESET",
-          "idleAtLeast180s": "yes"
-        },
-        "h3": {
-          "lifetime": "150-240s",
-          "end": "close-256",
-          "idleAtLeast180s": "yes"
-        }
-      },
-      "runs": 1,
-      "first": "2026-12-21T18:56:03.612Z"
-    }
+    "pending": null
   },
   "nextdns": {
     "current": {
@@ -52,18 +37,7 @@
       "h3": null
     },
     "since": "2026-11-15T23:18:16.023Z",
-    "pending": {
-      "signature": {
-        "h2": {
-          "lifetime": "240-420s",
-          "end": "error-ECONNRESET",
-          "idleAtLeast180s": "yes"
-        },
-        "h3": null
-      },
-      "runs": 1,
-      "first": "2026-12-21T18:56:03.612Z"
-    }
+    "pending": null
   },
   "quad9": {
     "current": {
@@ -91,17 +65,6 @@
       "h3": null
     },
     "since": "2026-12-10T18:59:28.026Z",
-    "pending": {
-      "signature": {
-        "h2": {
-          "lifetime": "240-420s",
-          "end": "error-ECONNRESET",
-          "idleAtLeast180s": "yes"
-        },
-        "h3": null
-      },
-      "runs": 1,
-      "first": "2026-12-21T18:56:03.612Z"
-    }
+    "pending": null
   }
 }
