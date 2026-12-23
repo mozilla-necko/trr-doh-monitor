@@ -156,25 +156,27 @@
       "signature": {
         "h2Alpn": "h2",
         "h3Advertised": false,
-        "failures": "none",
+        "failures": "some",
         "getFailures": "none",
         "padding": [
           "none"
         ],
         "policy": {
-          "qnameMinimisation": "failed",
+          "qnameMinimisation": "no",
           "clientSubnet": "none",
           "nxdomain": "nxdomain",
           "dualStack": "dual-stack",
           "privacyNotice": "ok"
         },
-        "reconnects": "none",
-        "closeKinds": [],
+        "reconnects": "some",
+        "closeKinds": [
+          "close"
+        ],
         "idleSurvived": true,
         "h3": null
       },
       "runs": 1,
-      "first": "2026-12-22T20:23:06.459Z"
+      "first": "2026-12-23T08:25:22.636Z"
     }
   },
   "shaw": {
