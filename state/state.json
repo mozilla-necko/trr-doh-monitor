@@ -166,7 +166,7 @@
           "clientSubnet": "none",
           "nxdomain": "nxdomain",
           "dualStack": "dual-stack",
-          "privacyNotice": "ok"
+          "privacyNotice": "unverifiable"
         },
         "reconnects": "some",
         "closeKinds": [
@@ -176,7 +176,7 @@
         "h3": null
       },
       "runs": 1,
-      "first": "2026-12-24T20:22:35.483Z"
+      "first": "2026-12-25T00:39:37.884Z"
     }
   },
   "shaw": {
