@@ -162,7 +162,7 @@
           "none"
         ],
         "policy": {
-          "qnameMinimisation": "failed",
+          "qnameMinimisation": "no",
           "clientSubnet": "none",
           "nxdomain": "nxdomain",
           "dualStack": "dual-stack",
@@ -176,7 +176,7 @@
         "h3": null
       },
       "runs": 1,
-      "first": "2026-12-26T14:22:18.748Z"
+      "first": "2026-12-26T18:22:46.456Z"
     }
   },
   "shaw": {
