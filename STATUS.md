@@ -1,6 +1,6 @@
 # TRR DoH monitor status
 
-Updated 2026-12-27 04:23 UTC. Last request probe: 2026-12-27 04:23 UTC from centralus (US, Cloudflare MSP). Last idle lifetime run: 2026-12-27 01:01 UTC from CanadaEast (CA, Cloudflare YUL).
+Updated 2026-12-27 07:01 UTC. Last request probe: 2026-12-27 04:23 UTC from centralus (US, Cloudflare MSP). Last idle lifetime run: 2026-12-27 06:58 UTC from northcentralus (US, Cloudflare ORD).
 
 ✅ as expected, ⚠️ some queries affected, ❌ all queries affected or check failed. Values are from the latest run; "since" is when the confirmed state began.
 
@@ -58,7 +58,7 @@ The TRR policy (performance requirement 3) requires idle connections to stay ope
 | nextdns | ✅ 180s, GOAWAY (0) | — | 2026-11-15 15:42 UTC |
 | cira | ✅ 401s, closed | — | 2026-11-15 23:18 UTC |
 | quad9 | ✅ 181s, closed | ✅ 180s, QUIC idle timeout | 2026-11-15 15:42 UTC |
-| comcast | ✅ 401s, closed | — | 2026-12-10 18:59 UTC |
+| comcast | ✅ 400s, closed | — | 2026-12-10 18:59 UTC |
 
 ## Last 7 days
 
@@ -66,6 +66,7 @@ Idle lifetime by run (h2 / h3, seconds):
 
 | run | cloudflare | nextdns | cira | quad9 | comcast |
 |---|---|---|---|---|---|
+| 2026-12-27 06:58 UTC | 400 / 180 | 180 / — | 401 / — | 181 / 180 | 400 / — |
 | 2026-12-27 01:01 UTC | 400 / 180 | 180 / — | 401 / — | 181 / 180 | 401 / — |
 | 2026-12-26 18:57 UTC | 400 / 180 | 180 / — | 400 / — | 180 / 180 | 401 / — |
 | 2026-12-26 12:58 UTC | 400 / 180 | 180 / — | 401 / — | 181 / 180 | 400 / — |
@@ -77,12 +78,11 @@ Idle lifetime by run (h2 / h3, seconds):
 | 2026-12-25 01:00 UTC | 400 / 180 | 180 / — | 400 / — | 181 / 180 | 401 / — |
 | 2026-12-24 18:58 UTC | 400 / 180 | 180 / — | 400 / — | 180 / 180 | 401 / — |
 | 2026-12-24 12:58 UTC | 400 / 180 | 180 / — | 400 / — | 181 / 180 | 400 / — |
-| 2026-12-24 06:58 UTC | 400 / 180 | 180 / — | 400 / — | 180 / 180 | 401 / — |
 
 ## Recent changes
 
+- [#7 TRR failures changed: comcast (2026-12-27)](https://github.com/mozilla-necko/trr-doh-monitor/issues/7)
 - [#6 TRR failures changed: comcast (2026-12-17)](https://github.com/mozilla-necko/trr-doh-monitor/issues/6)
 - [#5 TRR failures changed: comcast (2026-12-17)](https://github.com/mozilla-necko/trr-doh-monitor/issues/5)
 - [#4 TRR failures changed: comcast (2026-12-15)](https://github.com/mozilla-necko/trr-doh-monitor/issues/4)
 - [#3 TRR failures changed: comcast (2026-12-15)](https://github.com/mozilla-necko/trr-doh-monitor/issues/3)
-- [#2 TRR provider behavior changed 2026-12-10](https://github.com/mozilla-necko/trr-doh-monitor/issues/2)
