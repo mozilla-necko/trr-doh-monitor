@@ -152,32 +152,7 @@
       "h3": null
     },
     "since": "2026-12-27T08:23:25.082Z",
-    "pending": {
-      "signature": {
-        "h2Alpn": "h2",
-        "h3Advertised": false,
-        "failures": "none",
-        "getFailures": "none",
-        "padding": [
-          "none"
-        ],
-        "policy": {
-          "qnameMinimisation": "no",
-          "clientSubnet": "none",
-          "nxdomain": "nxdomain",
-          "dualStack": "dual-stack",
-          "privacyNotice": "ok"
-        },
-        "reconnects": "some",
-        "closeKinds": [
-          "close"
-        ],
-        "idleSurvived": false,
-        "h3": null
-      },
-      "runs": 1,
-      "first": "2026-12-28T20:22:49.673Z"
-    }
+    "pending": null
   },
   "shaw": {
     "current": {
@@ -201,29 +176,6 @@
       "h3": null
     },
     "since": "2026-12-10T16:26:57.996Z",
-    "pending": {
-      "signature": {
-        "h2Alpn": "",
-        "h3Advertised": false,
-        "failures": "all",
-        "getFailures": "all",
-        "padding": [],
-        "policy": {
-          "qnameMinimisation": "failed",
-          "clientSubnet": "failed",
-          "nxdomain": "failed",
-          "dualStack": "dual-stack",
-          "privacyNotice": "unreachable"
-        },
-        "reconnects": "all",
-        "closeKinds": [
-          "error-ECONNRESET"
-        ],
-        "idleSurvived": false,
-        "h3": null
-      },
-      "runs": 1,
-      "first": "2026-12-28T20:22:49.673Z"
-    }
+    "pending": null
   }
 }
