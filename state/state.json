@@ -156,7 +156,7 @@
       "signature": {
         "h2Alpn": "h2",
         "h3Advertised": false,
-        "failures": "some",
+        "failures": "none",
         "getFailures": "none",
         "padding": [
           "none"
@@ -168,15 +168,13 @@
           "dualStack": "dual-stack",
           "privacyNotice": "ok"
         },
-        "reconnects": "some",
-        "closeKinds": [
-          "close"
-        ],
+        "reconnects": "none",
+        "closeKinds": [],
         "idleSurvived": true,
         "h3": null
       },
       "runs": 1,
-      "first": "2026-12-29T16:23:19.018Z"
+      "first": "2026-12-29T18:25:40.086Z"
     }
   },
   "shaw": {
