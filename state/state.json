@@ -168,15 +168,13 @@
           "dualStack": "dual-stack",
           "privacyNotice": "ok"
         },
-        "reconnects": "some",
-        "closeKinds": [
-          "close"
-        ],
+        "reconnects": "none",
+        "closeKinds": [],
         "idleSurvived": true,
         "h3": null
       },
       "runs": 1,
-      "first": "2026-12-30T06:31:31.291Z"
+      "first": "2026-12-30T08:25:55.305Z"
     }
   },
   "shaw": {
