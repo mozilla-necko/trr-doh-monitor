@@ -126,7 +126,34 @@
       }
     },
     "since": "2026-12-30T00:39:39.966Z",
-    "pending": null
+    "pending": {
+      "signature": {
+        "h2Alpn": "h2",
+        "h3Advertised": true,
+        "failures": "none",
+        "getFailures": "none",
+        "padding": [
+          "none"
+        ],
+        "policy": {
+          "qnameMinimisation": "yes",
+          "clientSubnet": "none",
+          "nxdomain": "nxdomain",
+          "dualStack": "dual-stack",
+          "privacyNotice": "ok"
+        },
+        "reconnects": "none",
+        "closeKinds": [],
+        "idleSurvived": true,
+        "h3": {
+          "failures": "none",
+          "reconnects": "none",
+          "idleSurvived": true
+        }
+      },
+      "runs": 1,
+      "first": "2026-12-30T10:22:16.998Z"
+    }
   },
   "comcast": {
     "current": {
@@ -168,13 +195,15 @@
           "dualStack": "dual-stack",
           "privacyNotice": "ok"
         },
-        "reconnects": "none",
-        "closeKinds": [],
+        "reconnects": "some",
+        "closeKinds": [
+          "close"
+        ],
         "idleSurvived": true,
         "h3": null
       },
       "runs": 1,
-      "first": "2026-12-30T08:25:55.305Z"
+      "first": "2026-12-30T10:22:16.998Z"
     }
   },
   "shaw": {
