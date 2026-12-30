@@ -9,7 +9,7 @@
         "block-468"
       ],
       "policy": {
-        "qnameMinimisation": "yes",
+        "qnameMinimisation": "failed",
         "clientSubnet": "none",
         "nxdomain": "nxdomain",
         "dualStack": "dual-stack",
@@ -24,35 +24,8 @@
         "idleSurvived": true
       }
     },
-    "since": "2026-11-15T15:19:51.088Z",
-    "pending": {
-      "signature": {
-        "h2Alpn": "h2",
-        "h3Advertised": true,
-        "failures": "none",
-        "getFailures": "none",
-        "padding": [
-          "block-468"
-        ],
-        "policy": {
-          "qnameMinimisation": "failed",
-          "clientSubnet": "none",
-          "nxdomain": "nxdomain",
-          "dualStack": "dual-stack",
-          "privacyNotice": "ok"
-        },
-        "reconnects": "none",
-        "closeKinds": [],
-        "idleSurvived": true,
-        "h3": {
-          "failures": "none",
-          "reconnects": "none",
-          "idleSurvived": true
-        }
-      },
-      "runs": 1,
-      "first": "2026-12-30T00:39:39.966Z"
-    }
+    "since": "2026-12-30T00:39:39.966Z",
+    "pending": null
   },
   "nextdns": {
     "current": {
@@ -64,7 +37,7 @@
         "none"
       ],
       "policy": {
-        "qnameMinimisation": "yes",
+        "qnameMinimisation": "failed",
         "clientSubnet": "none",
         "nxdomain": "nxdomain",
         "dualStack": "dual-stack",
@@ -75,31 +48,8 @@
       "idleSurvived": true,
       "h3": null
     },
-    "since": "2026-11-15T15:19:51.088Z",
-    "pending": {
-      "signature": {
-        "h2Alpn": "h2",
-        "h3Advertised": false,
-        "failures": "none",
-        "getFailures": "none",
-        "padding": [
-          "none"
-        ],
-        "policy": {
-          "qnameMinimisation": "failed",
-          "clientSubnet": "none",
-          "nxdomain": "nxdomain",
-          "dualStack": "dual-stack",
-          "privacyNotice": "ok"
-        },
-        "reconnects": "none",
-        "closeKinds": [],
-        "idleSurvived": true,
-        "h3": null
-      },
-      "runs": 1,
-      "first": "2026-12-30T00:39:39.966Z"
-    }
+    "since": "2026-12-30T00:39:39.966Z",
+    "pending": null
   },
   "cira": {
     "current": {
@@ -111,7 +61,7 @@
         "none"
       ],
       "policy": {
-        "qnameMinimisation": "yes",
+        "qnameMinimisation": "failed",
         "clientSubnet": "none",
         "nxdomain": "nxdomain",
         "dualStack": "dual-stack",
@@ -122,31 +72,8 @@
       "idleSurvived": true,
       "h3": null
     },
-    "since": "2026-11-16T15:56:43.650Z",
-    "pending": {
-      "signature": {
-        "h2Alpn": "h2",
-        "h3Advertised": false,
-        "failures": "none",
-        "getFailures": "none",
-        "padding": [
-          "none"
-        ],
-        "policy": {
-          "qnameMinimisation": "failed",
-          "clientSubnet": "none",
-          "nxdomain": "nxdomain",
-          "dualStack": "dual-stack",
-          "privacyNotice": "unverifiable"
-        },
-        "reconnects": "none",
-        "closeKinds": [],
-        "idleSurvived": true,
-        "h3": null
-      },
-      "runs": 1,
-      "first": "2026-12-30T00:39:39.966Z"
-    }
+    "since": "2026-12-30T00:39:39.966Z",
+    "pending": null
   },
   "wikimedia": {
     "current": {
@@ -159,7 +86,7 @@
         "other"
       ],
       "policy": {
-        "qnameMinimisation": "yes",
+        "qnameMinimisation": "failed",
         "clientSubnet": "none",
         "nxdomain": "nxdomain",
         "dualStack": "dual-stack",
@@ -170,32 +97,8 @@
       "idleSurvived": true,
       "h3": null
     },
-    "since": "2026-11-15T15:19:51.088Z",
-    "pending": {
-      "signature": {
-        "h2Alpn": "h2",
-        "h3Advertised": false,
-        "failures": "none",
-        "getFailures": "none",
-        "padding": [
-          "block-468",
-          "other"
-        ],
-        "policy": {
-          "qnameMinimisation": "failed",
-          "clientSubnet": "none",
-          "nxdomain": "nxdomain",
-          "dualStack": "dual-stack",
-          "privacyNotice": "ok"
-        },
-        "reconnects": "none",
-        "closeKinds": [],
-        "idleSurvived": true,
-        "h3": null
-      },
-      "runs": 1,
-      "first": "2026-12-30T00:39:39.966Z"
-    }
+    "since": "2026-12-30T00:39:39.966Z",
+    "pending": null
   },
   "quad9": {
     "current": {
@@ -207,7 +110,7 @@
         "none"
       ],
       "policy": {
-        "qnameMinimisation": "yes",
+        "qnameMinimisation": "failed",
         "clientSubnet": "none",
         "nxdomain": "nxdomain",
         "dualStack": "dual-stack",
@@ -222,35 +125,8 @@
         "idleSurvived": true
       }
     },
-    "since": "2026-11-15T15:19:51.088Z",
-    "pending": {
-      "signature": {
-        "h2Alpn": "h2",
-        "h3Advertised": true,
-        "failures": "none",
-        "getFailures": "none",
-        "padding": [
-          "none"
-        ],
-        "policy": {
-          "qnameMinimisation": "failed",
-          "clientSubnet": "none",
-          "nxdomain": "nxdomain",
-          "dualStack": "dual-stack",
-          "privacyNotice": "ok"
-        },
-        "reconnects": "none",
-        "closeKinds": [],
-        "idleSurvived": true,
-        "h3": {
-          "failures": "none",
-          "reconnects": "none",
-          "idleSurvived": true
-        }
-      },
-      "runs": 1,
-      "first": "2026-12-30T00:39:39.966Z"
-    }
+    "since": "2026-12-30T00:39:39.966Z",
+    "pending": null
   },
   "comcast": {
     "current": {
@@ -290,7 +166,7 @@
           "clientSubnet": "none",
           "nxdomain": "nxdomain",
           "dualStack": "dual-stack",
-          "privacyNotice": "ok"
+          "privacyNotice": "unverifiable"
         },
         "reconnects": "some",
         "closeKinds": [
@@ -300,7 +176,7 @@
         "h3": null
       },
       "runs": 1,
-      "first": "2026-12-30T00:39:39.966Z"
+      "first": "2026-12-30T04:24:57.252Z"
     }
   },
   "shaw": {
