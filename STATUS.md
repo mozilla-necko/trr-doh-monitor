@@ -1,6 +1,6 @@
 # TRR DoH monitor status
 
-Updated 2026-12-30 04:24 UTC. Last request probe: 2026-12-30 04:24 UTC from CanadaEast (CA, Cloudflare YUL). Last idle lifetime run: 2026-12-30 01:01 UTC from eastus2 (US, Cloudflare IAD).
+Updated 2026-12-30 06:31 UTC. Last request probe: 2026-12-30 06:31 UTC from centralus (US, Cloudflare MSP). Last idle lifetime run: 2026-12-30 01:01 UTC from eastus2 (US, Cloudflare IAD).
 
 ✅ as expected, ⚠️ some queries affected, ❌ all queries affected or check failed. Values are from the latest run; "since" is when the confirmed state began.
 
@@ -15,7 +15,7 @@ Padding: how responses to queries padded to 128 bytes (as Firefox sends them) ar
 | cira | ✅ 0 | ✅ 0 | ✅ 0 | ✅ | ❌ none | no | — | — | — | 2026-12-30 00:39 UTC |
 | wikimedia | ✅ 0 | ✅ 0 | ✅ 0 | ✅ | ⚠️ block-468, other | no | — | — | — | 2026-12-30 00:39 UTC |
 | quad9 | ✅ 0 | ✅ 0 | ✅ 0 | ✅ | ❌ none | advertised | ✅ 0 | ✅ 0 | ✅ | 2026-12-30 00:39 UTC |
-| comcast | ✅ 0 | ✅ 0 | ⚠️ 2 | ✅ | ❌ none | no | — | — | — | 2026-12-27 08:23 UTC → **changed 2026-12-30 04:24 UTC, not yet confirmed (1 run)** |
+| comcast | ✅ 0 | ✅ 0 | ⚠️ 1 | ✅ | ❌ none | no | — | — | — | 2026-12-27 08:23 UTC → **changed 2026-12-30 06:31 UTC, not yet confirmed (1 run)** |
 | shaw | ❌ 200 (connect-error-ECONNRESET ×200) | ❌ 50 (connect-error-ECONNRESET ×50) | ❌ 200 | ❌ | — | no | — | — | — | 2026-12-10 16:26 UTC |
 
 ## TRR policy checks
@@ -26,12 +26,12 @@ DoH vs DNS53 (F2, shown but not alerted on): median DoH response time against pl
 
 | provider | QNAME minimisation (P6) | ECS to unencrypted authoritative (P5) | accurate NXDOMAIN (B3) | IPv4 + IPv6 addresses (F1) | privacy notice online (T1) | DoH vs DNS53 (F2) |
 |---|---|---|---|---|---|---|
-| cloudflare | ⚠️ failed | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | ✅ 6 / 6 ms |
-| nextdns | ⚠️ failed | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | ✅ 5 / 27 ms |
-| cira | ⚠️ failed | ✅ none | ✅ nxdomain | ✅ dual-stack | ⚠️ unverifiable | ✅ 5 / 8 ms |
+| cloudflare | ⚠️ failed | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | ✅ 8 / 9 ms |
+| nextdns | ⚠️ failed | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | ✅ 15 / 29 ms |
+| cira | ⚠️ failed | ✅ none | ✅ nxdomain | ✅ dual-stack | ⚠️ unverifiable | ✅ 23 / 26 ms |
 | wikimedia | ⚠️ failed | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | no DNS53 service to compare |
-| quad9 | ⚠️ failed | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | ✅ 4 / 7 ms |
-| comcast | ⚠️ failed | ✅ none | ✅ nxdomain | ✅ dual-stack | ⚠️ unverifiable | no DNS53 service to compare |
+| quad9 | ⚠️ failed | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | ✅ 11 / 17 ms |
+| comcast | ⚠️ failed | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | no DNS53 service to compare |
 | shaw | ⚠️ failed | ⚠️ failed | ⚠️ failed | ✅ dual-stack | ✅ ok | no DNS53 service to compare |
 
 ## Timing
@@ -40,12 +40,12 @@ Response time per query in the latest run: `█` up to the median, `▒` up to t
 
 | provider | h2 response | h3 response | h2 trend, 7 days | connect h2 / h3 |
 |---|---|---|---|---|
-| cloudflare | `████░░░░░░░░░░░░░░░░` 6 / 7 ms | `███▒░░░░░░░░░░░░░░░░` 5 / 6 ms | `█▃▃▅▃▄▃▁▃▃▃▁▁▁▁▃▂▃▃▁▆▅▃▁▃▁▃▁█▁▃▃▃▃▆▂` 3–20 ms | 6 + 9 ms / 20 ms |
-| nextdns | `███▒░░░░░░░░░░░░░░░░` 5 / 6 ms | — | `▂▃▃▅▇▅▂▁▇▂▇▁▁▁▁█▁▇▇▁▅▅▃▁█▁▃▁▂▁▇▃▇▇▅▂` 2–18 ms | 5 + 13 ms / — |
-| cira | `███░░░░░░░░░░░░░░░░░` 5 / 5 ms | — | `▅▄▄█▃▆▁▂▃▁▄▂▄▃▄▄▃▄▄▃██▄▃▃▅▄▃▅▃▄▁▄▄█▁` 5–51 ms | 5 + 7 ms / — |
-| wikimedia | `███████████████░░░░░` 24 / 24 ms | — | `▇▂▂▅▆▆█▇▅█▆▅▂▁▂▅▇▆▅▇▄▅▂▇▅▅▂▁▇▇▅█▆▅▅█` 1–25 ms | 25 + 27 ms / — |
-| quad9 | `██▒░░░░░░░░░░░░░░░░░` 4 / 5 ms | `██▒░░░░░░░░░░░░░░░░░` 4 / 5 ms | `▃▃▃▆█▅▃▁▆▃█▁▅▁▅▇▁▄▅▁▅▇▃▁▆█▃▁▃▁▅▃▇▆▆▂` 1–16 ms | 6 + 10 ms / 25 ms |
-| comcast | `████████████████████` 33 / 33 ms | — | `▄▃▃▅▄█▇▁▄▇▄▁▇▃▇▃▁▂▂▁▅▅▃▁▄▃▃▃▄▁▃▇▂▂▅▅` 2–59 ms | 33 + 33 ms / — |
+| cloudflare | `████▒░░░░░░░░░░░░░░░` 8 / 9 ms | `████░░░░░░░░░░░░░░░░` 7 / 8 ms | `▃▃▅▃▅▃▁▃▃▃▁▁▁▁▃▂▃▃▁▆▅▃▁▄▁▃▁█▁▄▃▃▄▆▂▃` 3–19 ms | 15 + 17 ms / 20 ms |
+| nextdns | `████████▒▒▒▒▒▒▒▒▒▒▒▒` 15 / 39 ms | — | `▃▃▅▇▅▂▁▇▂▇▁▁▁▁█▁▇▇▁▅▅▃▁█▁▃▁▂▁▇▃▇▇▅▂▇` 2–18 ms | 17 + 33 ms / — |
+| cira | `████████████░░░░░░░░` 23 / 23 ms | — | `▄▄█▃▆▁▂▃▁▄▂▄▃▄▄▃▄▄▃██▄▃▃▅▄▃▅▃▄▁▄▄█▁▄` 5–51 ms | 25 + 25 ms / — |
+| wikimedia | `█████████░░░░░░░░░░░` 17 / 17 ms | — | `▂▂▅▆▆█▇▅█▆▅▂▁▂▅▇▆▅▇▄▅▂▇▅▅▂▁▇▇▅█▆▅▅█▆` 1–25 ms | 17 + 20 ms / — |
+| quad9 | `██████░░░░░░░░░░░░░░` 11 / 11 ms | `███████▒░░░░░░░░░░░░` 14 / 15 ms | `▃▃▆█▅▃▁▆▃█▁▅▁▅▇▁▄▅▁▅▇▃▁▆█▃▁▃▁▅▃▇▆▆▂▆` 1–16 ms | 15 + 14 ms / 38 ms |
+| comcast | `█████░░░░░░░░░░░░░░░` 10 / 10 ms | — | `▃▃▅▄█▇▁▄▇▄▁▇▃▇▃▁▂▂▁▅▅▃▁▄▃▃▃▄▁▃▇▂▂▅▅▂` 2–59 ms | 23 + 13 ms / — |
 | shaw | — | — | — | — / — |
 
 ## Idle lifetime
@@ -81,8 +81,8 @@ Idle lifetime by run (h2 / h3, seconds):
 
 ## Recent changes
 
+- [#9 TRR policy changed: cloudflare, nextdns, cira, wikimedia, quad9 (2026-12-30)](https://github.com/mozilla-necko/trr-doh-monitor/issues/9)
 - [#8 TRR failures changed: comcast (2026-12-27)](https://github.com/mozilla-necko/trr-doh-monitor/issues/8)
 - [#7 TRR failures changed: comcast (2026-12-27)](https://github.com/mozilla-necko/trr-doh-monitor/issues/7)
 - [#6 TRR failures changed: comcast (2026-12-17)](https://github.com/mozilla-necko/trr-doh-monitor/issues/6)
 - [#5 TRR failures changed: comcast (2026-12-17)](https://github.com/mozilla-necko/trr-doh-monitor/issues/5)
-- [#4 TRR failures changed: comcast (2026-12-15)](https://github.com/mozilla-necko/trr-doh-monitor/issues/4)
