@@ -1,6 +1,6 @@
 # TRR DoH monitor status
 
-Updated 2026-12-30 19:01 UTC. Last request probe: 2026-12-30 18:24 UTC from northcentralus (US, Cloudflare ORD). Last idle lifetime run: 2026-12-30 18:58 UTC from eastus2 (US, Cloudflare IAD).
+Updated 2026-12-30 20:22 UTC. Last request probe: 2026-12-30 20:22 UTC from WestUS3 (US, Cloudflare LAX). Last idle lifetime run: 2026-12-30 18:58 UTC from eastus2 (US, Cloudflare IAD).
 
 ✅ as expected, ⚠️ some queries affected, ❌ all queries affected or check failed. Values are from the latest run; "since" is when the confirmed state began.
 
@@ -15,7 +15,7 @@ Padding: how responses to queries padded to 128 bytes (as Firefox sends them) ar
 | cira | ✅ 0 | ✅ 0 | ✅ 0 | ✅ | ❌ none | no | — | — | — | 2026-12-30 12:27 UTC |
 | wikimedia | ✅ 0 | ✅ 0 | ✅ 0 | ✅ | ⚠️ block-468, other | no | — | — | — | 2026-12-30 12:27 UTC |
 | quad9 | ✅ 0 | ✅ 0 | ✅ 0 | ✅ | ❌ none | advertised | ✅ 0 | ✅ 0 | ✅ | 2026-12-30 10:22 UTC |
-| comcast | ✅ 0 | ✅ 0 | ⚠️ 4 | ✅ | ❌ none | no | — | — | — | 2026-12-27 08:23 UTC |
+| comcast | ✅ 0 | ✅ 0 | ⚠️ 3 | ✅ | ❌ none | no | — | — | — | 2026-12-27 08:23 UTC → **changed 2026-12-30 20:22 UTC, not yet confirmed (1 run)** |
 | shaw | ❌ 200 (connect-error-ECONNRESET ×200) | ❌ 50 (connect-error-ECONNRESET ×50) | ❌ 200 | ❌ | — | no | — | — | — | 2026-12-10 16:26 UTC |
 
 ## TRR policy checks
@@ -26,12 +26,12 @@ DoH vs DNS53 (F2, shown but not alerted on): median DoH response time against pl
 
 | provider | QNAME minimisation (P6) | ECS to unencrypted authoritative (P5) | accurate NXDOMAIN (B3) | IPv4 + IPv6 addresses (F1) | privacy notice online (T1) | DoH vs DNS53 (F2) |
 |---|---|---|---|---|---|---|
-| cloudflare | ✅ yes | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | ✅ 3 / 3 ms |
-| nextdns | ✅ yes | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | ✅ 3 / 19 ms |
-| cira | ✅ yes | ✅ none | ✅ nxdomain | ✅ dual-stack | ⚠️ unverifiable | ✅ 14 / 17 ms |
+| cloudflare | ✅ yes | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | ✅ 11 / 17 ms |
+| nextdns | ✅ yes | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | ✅ 9 / 55 ms |
+| cira | ✅ yes | ✅ none | ✅ nxdomain | ✅ dual-stack | ⚠️ unverifiable | ✅ 37 / 39 ms |
 | wikimedia | ✅ yes | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | no DNS53 service to compare |
-| quad9 | ✅ yes | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | ✅ 2 / 5 ms |
-| comcast | ❌ no | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | no DNS53 service to compare |
+| quad9 | ✅ yes | ✅ none | ✅ nxdomain | ✅ dual-stack | ✅ ok | ✅ 9 / 13 ms |
+| comcast | ❌ no | ✅ none | ⚠️ failed | ✅ dual-stack | ✅ ok | no DNS53 service to compare |
 | shaw | ⚠️ failed | ⚠️ failed | ⚠️ failed | ✅ dual-stack | ✅ ok | no DNS53 service to compare |
 
 ## Timing
@@ -40,12 +40,12 @@ Response time per query in the latest run: `█` up to the median, `▒` up to t
 
 | provider | h2 response | h3 response | h2 trend, 7 days | connect h2 / h3 |
 |---|---|---|---|---|
-| cloudflare | `████▒░░░░░░░░░░░░░░░` 3 / 4 ms | `█████▒░░░░░░░░░░░░░░` 4 / 5 ms | `▁▃▃▃▁▁▁▁▃▂▃▃▁▆▅▃▁▄▁▃▁█▁▄▃▃▄▆▂▃▃▄▃▆▁▁` 3–19 ms | 7 + 14 ms / 9 ms |
-| nextdns | `████░░░░░░░░░░░░░░░░` 3 / 3 ms | — | `▁▃▁▃▁▁▁▁▃▁▃▃▁▂▃▂▁▃▁▂▁▁▁▃▂▃▃▂▁▃▃▂▃▂█▁` 2–47 ms | 6 + 13 ms / — |
-| cira | `██████████████████▒░` 14 / 15 ms | — | `▂▃▁▄▂▃▃▃▄▃▄▄▃▇▇▄▃▃▅▄▃▅▃▄▁▄▄█▁▄▄▆▃█▂▂` 5–53 ms | 15 + 17 ms / — |
-| wikimedia | `████████████████████` 16 / 16 ms | — | `▇▅█▆▅▂▁▂▅▇▆▅▇▄▅▂▇▅▅▂▁▇▇▅█▆▅▅█▆▅▆▆▄▅▅` 1–25 ms | 20 + 22 ms / — |
-| quad9 | `███░░░░░░░░░░░░░░░░░` 2 / 2 ms | `███▒░░░░░░░░░░░░░░░░` 2 / 3 ms | `▁▆▃█▁▅▁▅▇▁▄▅▁▅▇▃▁▆█▃▁▃▁▅▃▇▆▆▂▆▅▄█▇▁▁` 1–16 ms | 2 + 6 ms / 31 ms |
-| comcast | `████▒░░░░░░░░░░░░░░░` 3 / 4 ms | — | `▁▄▇▄▁▇▃▇▃▁▂▂▁▅▅▄▁▄▃▄▃▄▁▃▇▂▂▅▅▂▄█▄▅▁▁` 2–58 ms | 3 + 5 ms / — |
+| cloudflare | `████░░░░░░░░░░░░░░░░` 11 / 12 ms | `████░░░░░░░░░░░░░░░░` 11 / 13 ms | `▃▃▃▁▁▁▁▃▂▃▃▁▆▅▃▁▄▁▃▁█▁▄▃▃▄▆▂▃▃▄▃▆▁▁▅` 3–19 ms | 16 + 14 ms / 16 ms |
+| nextdns | `███░░░░░░░░░░░░░░░░░` 9 / 10 ms | — | `▃▁▃▁▁▁▁▃▁▃▃▁▂▃▂▁▃▁▂▁▁▁▃▂▃▃▂▁▃▃▂▃▂█▁▂` 2–47 ms | 15 + 21 ms / — |
+| cira | `████████████░░░░░░░░` 37 / 37 ms | — | `▃▁▄▂▃▃▃▄▃▄▄▃▇▇▄▃▃▅▄▃▅▃▄▁▄▄█▁▄▄▆▃█▂▂▆` 5–53 ms | 38 + 39 ms / — |
+| wikimedia | `██████░░░░░░░░░░░░░░` 17 / 18 ms | — | `▅█▆▅▂▁▂▅▇▆▅▇▄▅▂▇▅▅▂▁▇▇▅█▆▅▅█▆▅▆▆▄▅▅▆` 1–25 ms | 18 + 21 ms / — |
+| quad9 | `███░░░░░░░░░░░░░░░░░` 9 / 10 ms | `███░░░░░░░░░░░░░░░░░` 9 / 10 ms | `▆▃█▁▅▁▅▇▁▄▅▁▅▇▃▁▆█▃▁▃▁▅▃▇▆▆▂▆▅▄█▇▁▁▅` 1–16 ms | 12 + 12 ms / 28 ms |
+| comcast | `███████████████████▒` 58 / 60 ms | — | `▄▇▄▁▇▃▇▃▁▂▂▁▅▅▄▁▄▃▄▃▄▁▃▇▂▂▅▅▂▄█▄▅▁▁█` 2–58 ms | 70 + 61 ms / — |
 | shaw | — | — | — | — / — |
 
 ## Idle lifetime
