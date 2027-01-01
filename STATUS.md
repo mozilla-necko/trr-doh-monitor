@@ -1,6 +1,6 @@
 # TRR DoH monitor status
 
-Updated 2026-12-31 22:22 UTC. Last request probe: 2026-12-31 22:22 UTC from westus2 (US, Cloudflare SEA). Last idle lifetime run: 2026-12-31 18:55 UTC from southcentralus (US, Cloudflare DFW).
+Updated 2027-01-01 01:07 UTC. Last request probe: 2026-12-31 22:22 UTC from westus2 (US, Cloudflare SEA). Last idle lifetime run: 2027-01-01 01:04 UTC from westus2 (US, Cloudflare SEA).
 
 ✅ as expected, ⚠️ some queries affected, ❌ all queries affected or check failed. Values are from the latest run; "since" is when the confirmed state began.
 
@@ -54,11 +54,11 @@ The TRR policy (performance requirement 3) requires idle connections to stay ope
 
 | provider | h2 | h3 | since |
 |---|---|---|---|
-| cloudflare | ✅ 258s, error-ECONNRESET | ✅ 180s, close-256 | 2026-11-15 23:18 UTC → **changed 2026-12-31 18:55 UTC, not yet confirmed (1 run)** |
+| cloudflare | ✅ 400s, GOAWAY (0) | ✅ 180s, close-256 | 2026-11-15 23:18 UTC |
 | nextdns | ✅ 180s, GOAWAY (0) | — | 2026-11-15 15:42 UTC |
-| cira | ✅ 258s, error-ECONNRESET | — | 2026-11-15 23:18 UTC → **changed 2026-12-31 18:55 UTC, not yet confirmed (1 run)** |
+| cira | ✅ 400s, closed | — | 2026-11-15 23:18 UTC |
 | quad9 | ✅ 181s, closed | ✅ 180s, QUIC idle timeout | 2026-11-15 15:42 UTC |
-| comcast | ✅ 258s, error-ECONNRESET | — | 2026-12-10 18:59 UTC → **changed 2026-12-31 18:55 UTC, not yet confirmed (1 run)** |
+| comcast | ✅ 401s, closed | — | 2026-12-10 18:59 UTC |
 
 ## Last 7 days
 
@@ -66,6 +66,7 @@ Idle lifetime by run (h2 / h3, seconds):
 
 | run | cloudflare | nextdns | cira | quad9 | comcast |
 |---|---|---|---|---|---|
+| 2027-01-01 01:04 UTC | 400 / 180 | 180 / — | 400 / — | 181 / 180 | 401 / — |
 | 2026-12-31 18:55 UTC | 258 / 180 | 180 / — | 258 / — | 181 / 180 | 258 / — |
 | 2026-12-31 12:57 UTC | 400 / 180 | 180 / — | 401 / — | 181 / 180 | 401 / — |
 | 2026-12-31 06:59 UTC | 400 / 180 | 180 / — | 400 / — | 180 / 180 | 400 / — |
@@ -77,7 +78,6 @@ Idle lifetime by run (h2 / h3, seconds):
 | 2026-12-29 18:58 UTC | 400 / 180 | 180 / — | 400 / — | 180 / 180 | 400 / — |
 | 2026-12-29 12:58 UTC | 400 / 180 | 180 / — | 401 / — | 180 / 180 | fail / — |
 | 2026-12-29 06:58 UTC | 400 / 180 | 180 / — | 401 / — | 181 / 180 | 400 / — |
-| 2026-12-29 01:11 UTC | 400 / 180 | 180 / — | 400 / — | 180 / 180 | 400 / — |
 
 ## Recent changes
 
