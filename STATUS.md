@@ -1,6 +1,6 @@
 # TRR DoH monitor status
 
-Updated 2027-01-01 22:21 UTC. Last request probe: 2027-01-01 22:21 UTC from centralus (US, Cloudflare MSP). Last idle lifetime run: 2027-01-01 18:57 UTC from centralus (US, Cloudflare MSP).
+Updated 2027-01-02 01:02 UTC. Last request probe: 2027-01-01 22:21 UTC from centralus (US, Cloudflare MSP). Last idle lifetime run: 2027-01-02 00:59 UTC from eastus2 (US, Cloudflare IAD).
 
 ✅ as expected, ⚠️ some queries affected, ❌ all queries affected or check failed. Values are from the latest run; "since" is when the confirmed state began.
 
@@ -66,6 +66,7 @@ Idle lifetime by run (h2 / h3, seconds):
 
 | run | cloudflare | nextdns | cira | quad9 | comcast |
 |---|---|---|---|---|---|
+| 2027-01-02 00:59 UTC | 400 / 180 | 180 / — | 401 / — | 180 / 180 | 401 / — |
 | 2027-01-01 18:57 UTC | 400 / 180 | 180 / — | 401 / — | 180 / 180 | 401 / — |
 | 2027-01-01 12:58 UTC | 400 / 180 | 180 / — | 401 / — | 181 / 180 | 400 / — |
 | 2027-01-01 06:59 UTC | 400 / 180 | 180 / — | 401 / — | 181 / 180 | 401 / — |
@@ -77,7 +78,6 @@ Idle lifetime by run (h2 / h3, seconds):
 | 2026-12-30 18:58 UTC | 400 / 180 | 180 / — | 400 / — | 180 / 180 | 400 / — |
 | 2026-12-30 12:58 UTC | 400 / 180 | 180 / — | 401 / — | 181 / 180 | 401 / — |
 | 2026-12-30 06:59 UTC | 400 / 180 | 180 / — | 400 / — | 180 / 180 | 400 / — |
-| 2026-12-30 01:01 UTC | 400 / 180 | 180 / — | 400 / — | 180 / 180 | 400 / — |
 
 ## Recent changes
 
