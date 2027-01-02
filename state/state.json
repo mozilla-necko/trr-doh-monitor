@@ -156,7 +156,7 @@
       "signature": {
         "h2Alpn": "h2",
         "h3Advertised": false,
-        "failures": "some",
+        "failures": "none",
         "getFailures": "none",
         "padding": [
           "none"
@@ -166,7 +166,7 @@
           "clientSubnet": "none",
           "nxdomain": "nxdomain",
           "dualStack": "dual-stack",
-          "privacyNotice": "ok"
+          "privacyNotice": "unreachable"
         },
         "reconnects": "some",
         "closeKinds": [
@@ -176,7 +176,7 @@
         "h3": null
       },
       "runs": 1,
-      "first": "2027-01-02T06:28:36.508Z"
+      "first": "2027-01-02T08:23:03.808Z"
     }
   },
   "shaw": {
